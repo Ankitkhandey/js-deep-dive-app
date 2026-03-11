@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JavaScript Deep Dive</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"/>
+<style>
+:root{--bg:#0c0f1a;--sb:#0f1220;--sur:#141829;--sur2:#1a1f35;--bd:#1e2540;--bd2:#252d4a;--ac:#f7df1e;--ac2:#61dafb;--gr:#4ade80;--rd:#f87171;--or:#fb923c;--tx:#e2e8f0;--tx2:#94a3b8;--tx3:#64748b;--cbg:#111525;--sw:260px;--hh:56px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px;}
+
+/* HEADER */
+#hdr{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--sb);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding-right:20px;z-index:200;}
+#hdr-brand{width:var(--sw);min-width:var(--sw);display:flex;align-items:center;gap:10px;padding:0 20px;border-right:1px solid var(--bd);height:100%;}
+.js-logo{width:34px;height:34px;background:var(--ac);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;color:#000;flex-shrink:0;}
+#hdr-brand span{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;}
+#hdr-center{flex:1;display:flex;align-items:center;padding-left:24px;}
+#breadcrumb{font-size:13px;color:var(--tx3);}
+#breadcrumb strong{color:var(--tx2);}
+#hdr-right{display:flex;align-items:center;gap:12px;margin-left:auto;}
+#prog-label{font-size:12px;color:var(--tx3);font-family:'JetBrains Mono',monospace;}
+#prog-outer{width:100px;height:4px;background:var(--sur2);border-radius:2px;}
+#prog-inner{height:100%;background:var(--ac);border-radius:2px;width:0%;transition:width .4s;}
+#score{background:var(--sur2);border:1px solid var(--bd2);border-radius:20px;padding:4px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--ac);}
+
+/* LAYOUT */
+#layout{display:flex;padding-top:var(--hh);min-height:100vh;}
+
+/* SIDEBAR */
+#sidebar{width:var(--sw);min-width:var(--sw);background:var(--sb);border-right:1px solid var(--bd);position:fixed;top:var(--hh);bottom:0;left:0;overflow-y:auto;padding:16px 0;z-index:100;}
+.sb-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3);padding:14px 20px 6px;font-family:'JetBrains Mono',monospace;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;border-left:3px solid transparent;transition:all .15s;font-size:13.5px;color:var(--tx2);border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;}
+.nav-item:hover{background:var(--sur);color:var(--tx);border-left-color:var(--bd2);}
+.nav-item.active{background:var(--sur);color:var(--tx);border-left-color:var(--ac);}
+.nav-item.active .nav-num{color:var(--ac);}
+.nav-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);min-width:18px;}
+.nav-title{flex:1;}
+.nav-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--bd2);font-size:9px;display:flex;align-items:center;justify-content:center;color:transparent;flex-shrink:0;}
+.nav-item.done .nav-dot{background:var(--gr);border-color:var(--gr);color:#000;}
+
+/* MAIN */
+#main{margin-left:var(--sw);flex:1;max-width:900px;padding:36px 44px 80px;}
+
+/* TOPIC HERO */
+.topic-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--ac);background:#f7df1e18;border:1px solid #f7df1e33;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.topic-title{font-family:'Syne',sans-serif;font-weight:800;font-size:30px;color:#fff;line-height:1.2;margin-bottom:10px;}
+.topic-desc{font-size:15px;color:var(--tx2);max-width:640px;line-height:1.7;margin-bottom:32px;}
+
+/* SECTION */
+.sec{margin-bottom:36px;}
+.sec-head{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;color:var(--tx);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-head::before{content:'';display:block;width:3px;height:19px;background:var(--ac2);border-radius:2px;}
+.sec-text{color:var(--tx2);margin-bottom:12px;line-height:1.75;}
+.sec-text code{background:var(--cbg);border:1px solid var(--bd);font-family:'JetBrains Mono',monospace;font-size:13px;padding:1px 6px;border-radius:4px;color:var(--ac2);}
+.java-note{background:#fb923c0d;border:1px solid #fb923c30;border-left:3px solid var(--or);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:13.5px;color:#fed7aa;}
+.java-note strong{color:var(--or);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px;}
+.gotcha{background:#f8717110;border:1px solid #f8717130;border-left:3px solid var(--rd);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:13.5px;color:#fecaca;}
+.gotcha strong{color:var(--rd);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px;}
+
+/* CODE BLOCK */
+.code-block{position:relative;margin:12px 0;}
+.code-block pre{background:var(--cbg) !important;border:1px solid var(--bd);border-radius:8px;padding:20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;margin:0;}
+.code-block .hljs{background:transparent !important;padding:0 !important;}
+.copy-btn{position:absolute;top:10px;right:10px;background:var(--sur2);border:1px solid var(--bd2);color:var(--tx3);font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 10px;border-radius:4px;cursor:pointer;transition:all .2s;}
+.copy-btn:hover{color:var(--tx2);}
+.copy-btn.copied{color:var(--gr);border-color:var(--gr);}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--bd);margin:36px 0;}
+
+/* EXERCISES */
+.ex-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.ex-header-title{font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:#fff;}
+.ex-count{background:var(--ac);color:#000;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;}
+
+/* EXERCISE CARD */
+.ex-card{background:var(--sur);border:1px solid var(--bd);border-radius:12px;margin-bottom:22px;overflow:hidden;transition:border-color .3s;}
+.ex-card.pass{border-color:var(--gr);}
+.ex-card-top{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:flex-start;gap:10px;}
+.ex-badge{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--sur2);border:1px solid var(--bd2);color:var(--ac);padding:2px 8px;border-radius:4px;flex-shrink:0;margin-top:2px;}
+.ex-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--tx);margin-bottom:4px;}
+.ex-desc{font-size:13.5px;color:var(--tx2);line-height:1.65;}
+.ex-desc code{background:var(--cbg);border:1px solid var(--bd);font-family:'JetBrains Mono',monospace;font-size:12px;padding:1px 5px;border-radius:3px;color:var(--ac2);}
+.ed-tabs{display:flex;border-bottom:1px solid var(--bd);background:var(--cbg);}
+.ed-tab{padding:7px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--tx3);border-right:1px solid var(--bd);}
+.ed-tab.active{color:var(--ac);background:var(--sur);}
+.ed-test-count{margin-left:auto;display:flex;align-items:center;padding-right:10px;font-size:11px;color:var(--tx3);font-family:'JetBrains Mono',monospace;}
+.CodeMirror{height:200px;font-family:'JetBrains Mono',monospace !important;font-size:13px !important;background:var(--cbg) !important;}
+.ex-actions{padding:10px 14px;border-top:1px solid var(--bd);display:flex;align-items:center;gap:8px;background:var(--cbg);}
+.run-btn{background:var(--ac);color:#000;border:none;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;padding:7px 18px;border-radius:6px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.run-btn:hover{background:#ffe44d;transform:translateY(-1px);}
+.hint-btn,.reset-btn{background:transparent;border:1px solid var(--bd2);color:var(--tx3);font-family:'JetBrains Mono',monospace;font-size:12px;padding:7px 12px;border-radius:6px;cursor:pointer;transition:all .2s;}
+.hint-btn:hover{border-color:var(--or);color:var(--or);}
+.reset-btn{margin-left:auto;}
+.reset-btn:hover{border-color:var(--rd);color:var(--rd);}
+.hint-box{margin:0 14px 10px;background:#fb923c0d;border:1px solid #fb923c25;border-radius:8px;padding:10px 12px;font-size:13px;color:#fed7aa;display:none;}
+.hint-box.on{display:block;}
+
+/* RESULTS */
+.results{padding:12px 14px;border-top:1px solid var(--bd);}
+.err-box{background:#f8717110;border:1px solid #f8717130;border-radius:8px;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--rd);white-space:pre-wrap;}
+.tr{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--bd);}
+.tr:last-child{border-bottom:none;}
+.tr-icon{font-size:13px;flex-shrink:0;margin-top:1px;}
+.tr-desc{color:var(--tx2);flex:1;}
+.tr-err{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--rd);margin-top:2px;}
+.summary{margin-top:8px;padding:7px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.summary.pass{background:#4ade8015;color:var(--gr);border:1px solid #4ade8030;}
+.summary.fail{background:#f8717110;color:var(--rd);border:1px solid #f8717130;}
+.console-out{margin-top:8px;background:var(--cbg);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--tx3);}
+.console-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-bottom:4px;}
+
+/* TOPIC NAV */
+.topic-nav{display:flex;gap:12px;margin-top:44px;padding-top:28px;border-top:1px solid var(--bd);}
+.tnav-btn{flex:1;padding:12px 16px;border-radius:10px;border:1px solid var(--bd2);cursor:pointer;background:var(--sur);color:var(--tx2);font-family:'DM Sans',sans-serif;font-size:14px;transition:all .2s;text-align:left;}
+.tnav-btn:hover{border-color:var(--ac);color:var(--tx);}
+.tnav-btn.next{text-align:right;}
+.tnav-btn small{display:block;font-size:11px;color:var(--tx3);margin-bottom:3px;font-family:'JetBrains Mono',monospace;}
+
+/* LANDING */
+.land-title{font-family:'Syne',sans-serif;font-weight:800;font-size:40px;color:#fff;line-height:1.15;margin-bottom:12px;}
+.land-title span{color:var(--ac);}
+.land-sub{font-size:16px;color:var(--tx2);max-width:540px;line-height:1.75;margin-bottom:36px;}
+.land-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.land-card{background:var(--sur);border:1px solid var(--bd);border-radius:12px;padding:18px;cursor:pointer;transition:all .2s;}
+.land-card:hover{border-color:var(--ac);transform:translateY(-2px);}
+.land-card-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ac);margin-bottom:6px;}
+.land-card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--tx);margin-bottom:5px;}
+.land-card-desc{font-size:13px;color:var(--tx3);line-height:1.6;}
+.land-card-ex{margin-top:8px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--ac2);}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div id="hdr-brand"><div class="js-logo">JS</div><span>Deep Dive</span></div>
+  <div id="hdr-center"><span id="breadcrumb">Pick a topic to start</span></div>
+  <div id="hdr-right">
+    <span id="prog-label">0 / 8</span>
+    <div id="prog-outer"><div id="prog-inner"></div></div>
+    <div id="score">⚡ 0 pts</div>
+  </div>
+</div>
+
+<div id="layout">
+  <nav id="sidebar"></nav>
+  <main id="main"></main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+const CODE_BLOCKS = {
+  "vars_1": "// const \u2014 block-scoped, binding is immutable (not the value!)\nconst PI = 3.14;\nconst arr = [1, 2, 3];\narr.push(4);       // \u2705 array contents can change\n// arr = [];       // \u274c TypeError: can't reassign binding\n\n// let \u2014 block-scoped, mutable\nlet count = 0;\ncount += 1;        // \u2705\n\n// var \u2014 function-scoped, hoisted, legacy (avoid)\nfunction example() {\n  if (true) {\n    var x = 10;    // leaks out of if block!\n    let y = 20;    // stays in block\n  }\n  console.log(x);  // 10  \u2190 var leaks\n  // console.log(y); // \u274c ReferenceError\n}\n\n// Block scope with let/const\n{\n  let blockVar = \"only here\";\n  const CONST = 42;\n}\n// console.log(blockVar); // \u274c ReferenceError",
+  "vars_2": "typeof 42              // \"number\"  (all numbers are 64-bit floats)\ntypeof 3.14            // \"number\"  (no int/float distinction)\ntypeof \"hello\"         // \"string\"\ntypeof true            // \"boolean\"\ntypeof undefined       // \"undefined\"\ntypeof null            // \"object\"   \u2190 famous bug, check with === null\ntypeof Symbol(\"id\")    // \"symbol\"\ntypeof 9007199254740991n  // \"bigint\"\ntypeof {}              // \"object\"\ntypeof []              // \"object\"   \u2190 use Array.isArray()\ntypeof function(){}    // \"function\"\n\n// Safe type checks\nconst isNull   = val => val === null;\nconst isArray  = val => Array.isArray(val);\nconst isObject = val => val !== null && typeof val === 'object' && !Array.isArray(val);\n\n// Number special values\nNumber.isNaN(NaN)       // true (use this, not global isNaN)\nNumber.isFinite(1/0)    // false\nNumber.MAX_SAFE_INTEGER // 9007199254740991 (2^53 - 1)\n0.1 + 0.2 === 0.3       // false \u2190 floating point!",
+  "vars_3": "// == coerces before comparing (avoid!)\n0 == false         // true  (false \u2192 0)\n\"\" == false        // true\n\"0\" == false       // true\nnull == undefined  // true\nnull == false      // false  \u2190 gotcha!\n[] == false        // true\n[] == ![]          // true  \u2190 mind-bending\n\n// === never coerces\n0 === false        // false \u2705\nnull === undefined // false \u2705\n\n// Falsy values \u2014 only these 6 are falsy:\n// false, 0, \"\", null, undefined, NaN\n// Everything else is truthy \u2014 including:\nBoolean([])        // true  \u2190 empty array is truthy!\nBoolean({})        // true  \u2190 empty object is truthy!\nBoolean(\"0\")       // true  \u2190 non-empty string is truthy!\nBoolean(-1)        // true\n\n// Practical: use ?? (nullish) not || for defaults\nconst port = config.port || 3000;   // \u274c fails if port = 0\nconst port2 = config.port ?? 3000;  // \u2705 only falls back on null/undefined",
+  "vars_4": "const name = \"Ankit\";\nconst role = \"BE Engineer\";\n\n// Template literal\nconst msg = `Hello, ${name}!\nYou are a ${role}.\n2 + 2 = ${2 + 2}`;\n\n// Tagged template (advanced)\nfunction highlight(strings, ...vals) {\n  return strings.reduce((acc, str, i) =>\n    acc + str + (vals[i] ? `<b>${vals[i]}</b>` : ''), '');\n}\nhighlight`Hi ${name}, you are a ${role}`;\n// \"Hi <b>Ankit</b>, you are a <b>BE Engineer</b>\"\n\n// Key string methods\n\"  hello  \".trim()           // \"hello\"\n\"hello\".padStart(8, \"0\")     // \"000hello\"\n\"a,b,c\".split(\",\")           // [\"a\",\"b\",\"c\"]\n\"hello world\".includes(\"world\") // true\n\"hello\".repeat(3)            // \"hellohellohello\"\n\"abc\".at(-1)                 // \"c\" (negative indexing!)\n\"Hello World\".replaceAll(\"l\",\"x\") // \"Hexxo Worxd\" ",
+  "fn_1": "// 1. Declaration \u2014 fully hoisted (callable before it's defined)\nfunction greet(name) {\n  return `Hi ${name}`;\n}\n\n// 2. Expression \u2014 not hoisted\nconst greet2 = function namedExpr(name) {\n  return `Hi ${name}`;  // namedExpr useful for recursion & stack traces\n};\n\n// 3. Arrow function \u2014 no own 'this', no 'arguments', not a constructor\nconst greet3 = (name) => `Hi ${name}`;  // implicit return\nconst double = n => n * 2;               // single param: no parens needed\nconst getObj = () => ({ key: \"val\" });   // wrap object in () for implicit return\n\n// Default parameters\nfunction connect(host = \"localhost\", port = 3000) {\n  return `${host}:${port}`;\n}\nconnect();              // \"localhost:3000\"\nconnect(\"prod.db\", 5432); // \"prod.db:5432\"\n\n// Rest parameters (like Java varargs)\nfunction sum(first, ...rest) {\n  return rest.reduce((acc, n) => acc + n, first);\n}\nsum(1, 2, 3, 4);  // 10",
+  "fn_2": "const obj = {\n  name: \"Ankit\",\n  // Regular method \u2014 'this' is obj when called as obj.greet()\n  greet() { return `Hi, I'm ${this.name}`; },\n  // Arrow \u2014 'this' is inherited from outer scope (not obj!)\n  greetArrow: () => `Hi, I'm ${this?.name}`,  // undefined\n};\n\nobj.greet();        // \"Hi, I'm Ankit\" \u2705\nobj.greetArrow();   // \"Hi, I'm undefined\" \u274c\n\n// 'this' is lost when you extract the method\nconst fn = obj.greet;\nfn();               // \"Hi, I'm undefined\" \u2190 'this' is now global/undefined\n\n// Fix 1: bind permanently\nconst bound = obj.greet.bind(obj);\nbound();            // \"Hi, I'm Ankit\" \u2705\n\n// Fix 2: arrow function captures enclosing this\nclass Timer {\n  constructor() { this.ticks = 0; }\n  start() {\n    // setInterval(function() { this.ticks++; }, 1000); // \u274c this is wrong\n    setInterval(() => { this.ticks++; }, 1000);          // \u2705 arrow captures class 'this'\n  }\n}\n\n// call / apply / bind\nfunction say(greeting, punct) { return `${greeting}, ${this.name}${punct}`; }\nsay.call({ name: \"Dev\" }, \"Hello\", \"!\");    // \"Hello, Dev!\"\nsay.apply({ name: \"Dev\" }, [\"Hello\", \"!\"]); // same, args as array\nconst sayHey = say.bind({ name: \"Dev\" }, \"Hey\");\nsayHey(\".\");  // \"Hey, Dev.\" ",
+  "fn_3": "// Closure captures 'count' \u2014 each call to makeCounter\n// gets its OWN independent 'count' variable\nfunction makeCounter(start = 0, step = 1) {\n  let count = start;  // closed-over variable\n  return {\n    next:  () => (count += step),\n    reset: () => (count = start),\n    value: () => count,\n  };\n}\n\nconst c1 = makeCounter(0, 1);\nconst c2 = makeCounter(10, 5);\nc1.next();  // 1\nc1.next();  // 2\nc2.next();  // 15  \u2190 independent from c1\n\n// Classic gotcha: var in loop (all share same variable)\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 100);  // 3, 3, 3 \u274c\n}\n\n// Fix: use let (creates new binding per iteration)\nfor (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 100);  // 0, 1, 2 \u2705\n}\n\n// Module pattern (pre-ES6 encapsulation)\nconst bankAccount = (() => {\n  let _balance = 0;  // truly private!\n  return {\n    deposit(n)  { _balance += n; },\n    withdraw(n) { if (n <= _balance) _balance -= n; },\n    balance()   { return _balance; },\n  };\n})();",
+  "fn_4": "// HOF \u2014 takes a function\nfunction repeat(n, fn) {\n  for (let i = 0; i < n; i++) fn(i);\n}\nrepeat(3, i => console.log(i)); // 0, 1, 2\n\n// Currying \u2014 a function that returns functions\nconst add = a => b => a + b;        // (a) -> (b) -> a+b\nconst add5 = add(5);                // partially applied\nadd5(3);                            // 8\nadd5(10);                           // 15\n\n// Compose & pipe (functional programming basics)\nconst compose = (...fns) => x => fns.reduceRight((v, f) => f(v), x);\nconst pipe    = (...fns) => x => fns.reduce((v, f) => f(v), x);\n\nconst trim    = s => s.trim();\nconst toLower = s => s.toLowerCase();\nconst noSpaces = s => s.replace(/\\s+/g, '-');\n\nconst slugify = pipe(trim, toLower, noSpaces);\nslugify(\"  Hello World  \");  // \"hello-world\"\n\n// Memoization \u2014 cache function results\nfunction memoize(fn) {\n  const cache = new Map();\n  return function(...args) {\n    const key = JSON.stringify(args);\n    if (cache.has(key)) return cache.get(key);\n    const result = fn.apply(this, args);\n    cache.set(key, result);\n    return result;\n  };\n}\nconst memoFib = memoize(function fib(n) {\n  return n <= 1 ? n : memoFib(n-1) + memoFib(n-2);\n});",
+  "arr_1": "const nums = [1, 2, 3, 4, 5];\n\n// map \u2014 transform each element \u2192 new array\nnums.map(x => x * 2);            // [2, 4, 6, 8, 10]\nnums.map((x, i) => `${i}:${x}`); // [\"0:1\",\"1:2\",...] (index available)\n\n// filter \u2014 keep elements that pass predicate \u2192 new array\nnums.filter(x => x % 2 === 0);  // [2, 4]\n\n// reduce \u2014 fold into single value\nnums.reduce((acc, x) => acc + x, 0);   // 15\nnums.reduce((acc, x) => acc * x, 1);   // 120 (factorial)\n\n// Chaining (like Java stream pipeline)\nconst result = nums\n  .filter(x => x % 2 !== 0)  // [1, 3, 5]\n  .map(x => x * x)            // [1, 9, 25]\n  .reduce((a, b) => a + b, 0); // 35\n\n// flatMap \u2014 map then flatten one level\n[[1,2],[3,4]].flatMap(x => x);         // [1,2,3,4]\n[\"hello world\", \"foo\"].flatMap(s => s.split(\" \")); // [\"hello\",\"world\",\"foo\"]",
+  "arr_2": "const users = [\n  { name: \"Ankit\", age: 25, role: \"BE\" },\n  { name: \"Dev\",   age: 30, role: \"FE\" },\n  { name: \"Sara\",  age: 28, role: \"BE\" },\n];\n\n// find \u2014 first match (or undefined)\nusers.find(u => u.role === \"BE\");       // {name:\"Ankit\",...}\n\n// findIndex \u2014 index of first match (or -1)\nusers.findIndex(u => u.name === \"Dev\"); // 1\n\n// findLast / findLastIndex (ES2023)\nusers.findLast(u => u.role === \"BE\");   // {name:\"Sara\",...}\n\n// some \u2014 at least one passes predicate\nusers.some(u => u.age > 28);   // true (Dev is 30)\n\n// every \u2014 all pass predicate\nusers.every(u => u.age > 20);  // true\n\n// includes \u2014 value exists in array\n[1, 2, 3].includes(2);         // true\n[1, NaN].includes(NaN);        // true \u2190 unlike indexOf!\n\n// indexOf \u2014 first index of value (uses ===)\n[\"a\",\"b\",\"a\"].indexOf(\"a\");    // 0\n[\"a\",\"b\",\"a\"].lastIndexOf(\"a\");// 2",
+  "arr_3": "const arr = [3, 1, 4, 1, 5, 9];\n\n// Sorting \u2014 ALWAYS pass a comparator for numbers\narr.sort();              // [1, 1, 3, 4, 5, 9] \u2190 converts to string first!\n[10,9,2].sort()         // [10, 2, 9] \u2190 \"10\" < \"2\" as strings!\narr.sort((a, b) => a - b);  // ascending \u2705\narr.sort((a, b) => b - a);  // descending \u2705\n\n// Immutable sort (ES2023)\nconst sorted = arr.toSorted((a, b) => a - b);  // doesn't mutate\n\n// push / pop (stack \u2014 O(1))\narr.push(2, 6);   // add to end, returns new length\narr.pop();        // remove from end, returns element\n\n// unshift / shift (queue \u2014 O(n))\narr.unshift(0);   // add to start\narr.shift();      // remove from start\n\n// splice \u2014 Swiss army knife (mutates)\narr.splice(2, 1);          // remove 1 at index 2\narr.splice(2, 0, 99, 100); // insert at index 2\n\n// slice \u2014 non-mutating copy\narr.slice(1, 3);   // elements [1..2]\narr.slice(-2);     // last 2 elements\n[...arr];          // full shallow copy\n\n// fill (useful for initialization)\nnew Array(5).fill(0);         // [0,0,0,0,0]\nArray.from({length:5}, (_,i) => i*2); // [0,2,4,6,8]",
+  "arr_4": "// Array.from \u2014 create from iterables or array-like objects\nArray.from(\"hello\");              // [\"h\",\"e\",\"l\",\"l\",\"o\"]\nArray.from({length: 3}, (_, i) => i + 1); // [1, 2, 3]\nArray.from(new Set([1,1,2,2,3])); // [1, 2, 3]\n\n// at() \u2014 negative indexing\nconst arr = [10, 20, 30, 40, 50];\narr.at(-1);   // 50 (last)\narr.at(-2);   // 40\n\n// Object.groupBy (ES2024) \u2014 group array into object\nconst people = [{name:\"A\",dept:\"eng\"},{name:\"B\",dept:\"hr\"},{name:\"C\",dept:\"eng\"}];\nObject.groupBy(people, p => p.dept);\n// { eng: [{name:\"A\",...},{name:\"C\",...}], hr: [{name:\"B\",...}] }\n\n// Manual groupBy with reduce (works everywhere)\nconst groupBy = (arr, fn) => arr.reduce((acc, item) => {\n  const key = fn(item);\n  (acc[key] ??= []).push(item);\n  return acc;\n}, {});\n\n// Deduplication\nconst unique = [...new Set([1, 2, 2, 3, 3, 3])]; // [1, 2, 3]\n// Object dedup by key\nconst uniqueById = [...new Map(arr.map(x => [x.id, x])).values()];",
+  "obj_1": "// Object literal with shorthand\nconst name = \"Ankit\", age = 25;\nconst user = { name, age, role: \"BE\" };  // shorthand: name: name -> name\n\n// Property access\nuser.name;          // \"Ankit\"\nuser[\"role\"];       // \"BE\" (bracket notation for dynamic keys)\nuser.missing;       // undefined (no error)\n\n// Computed property names\nconst prefix = \"get\";\nconst obj = {\n  [prefix + \"Name\"]() { return this.name; },  // \"getName\"\n  [`${prefix}Role`]() { return this.role; },  // \"getRole\"\n};\n\n// Check if key exists\n\"name\" in user;                  // true (checks prototype chain too)\nuser.hasOwnProperty(\"name\");     // true (own properties only)\nObject.hasOwn(user, \"name\");     // true (modern, preferred)\n\n// Delete a property\ndelete user.age;   // removes property entirely\n\n// Object.keys / values / entries\nObject.keys(user);    // [\"name\",\"role\"]\nObject.values(user);  // [\"Ankit\",\"BE\"]\nObject.entries(user); // [[\"name\",\"Ankit\"],[\"role\",\"BE\"]]\n\n// fromEntries \u2014 reverse of entries (great for transforms)\nObject.fromEntries(Object.entries(user).map(([k,v]) => [k, v.toString().toUpperCase()]));\n// { NAME: \"ANKIT\", ROLE: \"BE\" }",
+  "obj_2": "// Object destructuring\nconst user = { name: \"Ankit\", age: 25, role: \"BE\", city: \"Bengaluru\" };\n\nconst { name, age }                = user; // basic\nconst { name: userName }           = user; // rename: name -> userName\nconst { role, score = 100 }        = user; // default if undefined\nconst { city, ...rest }            = user; // rest: rest = {name, age, role}\n\n// Nested destructuring\nconst config = { db: { host: \"localhost\", port: 5432 } };\nconst { db: { host, port } } = config;  // host=\"localhost\", port=5432\n\n// Array destructuring\nconst [first, second, ...remaining] = [1, 2, 3, 4, 5];\n// first=1, second=2, remaining=[3,4,5]\n\n// Skip elements\nconst [,, third] = [1, 2, 3]; // third=3\n\n// Swap variables\nlet a = 1, b = 2;\n[a, b] = [b, a];  // a=2, b=1\n\n// Function parameter destructuring (very common in React/Node)\nfunction createUser({ name, role = \"user\", active = true }) {\n  return { name, role, active };\n}\ncreateUser({ name: \"Ankit\", role: \"admin\" });",
+  "obj_3": "// Spread \u2014 shallow copy\nconst original = { a: 1, b: { c: 2 } };\nconst copy = { ...original };\ncopy.a = 99;       // doesn't affect original.a\ncopy.b.c = 99;     // DOES affect original.b.c \u2190 shallow!\n\n// Deep copy (modern native solution)\nconst deepCopy = structuredClone(original); // \u2705 truly deep\n\n// Merge objects (later key wins)\nconst defaults = { timeout: 5000, retry: 3, debug: false };\nconst userConfig = { timeout: 10000, debug: true };\nconst config = { ...defaults, ...userConfig };\n// { timeout: 10000, retry: 3, debug: true }\n\n// Add / override properties immutably\nconst updated = { ...user, age: 26, lastSeen: Date.now() };\n\n// Remove a key immutably\nconst { password, ...safeUser } = user;  // safeUser has no password\n\n// Optional chaining \u2014 safe navigation (like Java's Optional)\nconst user2 = null;\nuser2?.profile?.avatar?.url;  // undefined (no throw)\nuser2?.getScore?.();          // undefined (safe method call)\nuser2?.items?.[0];            // undefined (safe index)\n\n// Nullish assignment\nlet config2 = { port: null };\nconfig2.port ??= 3000;     // sets to 3000 (was null)\nconfig2.debug ??= false;   // sets to false (was undefined)",
+  "obj_4": "// Map \u2014 any type as key, ordered by insertion\nconst map = new Map();\nmap.set(\"string-key\", 1);\nmap.set({ id: 1 }, \"object-as-key\");  // real object as key!\nmap.set(42, \"number-as-key\");\n\nmap.get(\"string-key\");  // 1\nmap.has(\"string-key\");  // true\nmap.size;               // 3\nmap.delete(\"string-key\");\n\n// Iteration (guaranteed insertion order)\nfor (const [key, val] of map) { /* ... */ }\n[...map.entries()];  // [[key,val],...]\n\n// Map from entries\nconst fromObj = new Map(Object.entries({ a: 1, b: 2 }));\n\n// Set \u2014 unique values, insertion order\nconst set = new Set([1, 2, 2, 3, 3, 3]);\nset.size;    // 3\nset.add(4);\nset.has(2);  // true\nset.delete(2);\n\n// Deduplicate array\nconst unique = [...new Set([1, 1, 2, 3, 3])]; // [1, 2, 3]\n\n// Set operations\nconst a = new Set([1,2,3,4]);\nconst b = new Set([3,4,5,6]);\nconst union        = new Set([...a, ...b]);        // {1,2,3,4,5,6}\nconst intersection = new Set([...a].filter(x => b.has(x))); // {3,4}\nconst difference   = new Set([...a].filter(x => !b.has(x))); // {1,2}",
+  "oop_1": "// Every object links to a prototype\nconst arr = [1, 2, 3];\n// arr -> Array.prototype -> Object.prototype -> null\n\n// Array.prototype.push exists here ^ \u2014 not on arr itself\narr.hasOwnProperty(\"push\");            // false\nArray.prototype.hasOwnProperty(\"push\"); // true\n\n// Manual prototype chain (pre-class syntax)\nfunction Animal(name) {\n  this.name = name;  // instance property (per object)\n}\n// Shared across ALL instances (on prototype, not instance)\nAnimal.prototype.speak = function() {\n  return `${this.name} makes a sound.`;\n};\n\nconst dog = new Animal(\"Rex\");\ndog.speak();  // \"Rex makes a sound.\"\nObject.getPrototypeOf(dog) === Animal.prototype;  // true\n\n// Object.create \u2014 set prototype directly\nconst vehicleProto = {\n  start() { return `${this.model} started`; }\n};\nconst car = Object.create(vehicleProto);\ncar.model = \"Tesla\";\ncar.start();  // \"Tesla started\"\nObject.getPrototypeOf(car) === vehicleProto;  // true",
+  "oop_2": "class Shape {\n  // Private field (ES2022) \u2014 truly private, not accessible outside\n  #id = Math.random().toString(36).slice(2);\n\n  // Static class field\n  static count = 0;\n\n  constructor(color = \"black\") {\n    this.color = color;\n    Shape.count++;\n  }\n\n  // Instance method \u2014 goes on Shape.prototype\n  describe() {\n    return `A ${this.color} shape`;\n  }\n\n  // Getter / Setter pair\n  get info() { return `[Shape: ${this.color}]`; }\n  set info(val) { this.color = val; }\n\n  // Static method \u2014 called on class, not instance\n  static getCount() { return Shape.count; }\n}\n\nclass Circle extends Shape {\n  #radius;\n\n  constructor(radius, color) {\n    super(color);   // MUST call super() before using 'this'\n    this.#radius = radius;\n  }\n\n  get area() { return Math.PI * this.#radius ** 2; }\n\n  // Override parent method\n  describe() {\n    return `${super.describe()} (circle, r=${this.#radius})`;\n  }\n}\n\nconst c = new Circle(5, \"blue\");\nc.describe();             // \"A blue shape (circle, r=5)\"\nc.area;                   // 78.53...\nc instanceof Circle;      // true\nc instanceof Shape;       // true\nShape.count;              // 1\n// c.#radius;             // \u274c SyntaxError \u2014 private!",
+  "oop_3": "// Mixin: a function that extends a Base class\nconst Serializable = (Base) => class extends Base {\n  serialize()   { return JSON.stringify(this); }\n  toJSON()      { return Object.fromEntries(\n    Object.entries(this).filter(([k]) => !k.startsWith('_'))\n  ); }\n};\n\nconst Validatable = (Base) => class extends Base {\n  validate(rules) {\n    const errors = [];\n    for (const [field, fn] of Object.entries(rules)) {\n      if (!fn(this[field])) errors.push(field);\n    }\n    return { valid: errors.length === 0, errors };\n  }\n};\n\nconst Timestamped = (Base) => class extends Base {\n  constructor(...args) {\n    super(...args);\n    this.createdAt = new Date().toISOString();\n  }\n};\n\nclass User extends Serializable(Validatable(Timestamped(class {}))) {\n  constructor(name, email) {\n    super();\n    this.name  = name;\n    this.email = email;\n  }\n}\n\nconst u = new User(\"Ankit\", \"a@b.com\");\nu.validate({ name: v => v.length > 0, email: v => v.includes(\"@\") });\n// { valid: true, errors: [] }\nu.serialize();   // '{\"name\":\"Ankit\",\"email\":\"a@b.com\",\"createdAt\":\"...\"}'",
+  "oop_4": "// Symbol \u2014 guaranteed unique\nconst A = Symbol(\"debug-label\");\nconst B = Symbol(\"debug-label\");\nA === B;  // false \u2014 every symbol is unique\n\n// Use as unique object key (hidden from for...in, Object.keys)\nconst _private = Symbol(\"private\");\nconst obj = { name: \"public\", [_private]: \"secret\" };\nObject.keys(obj);     // [\"name\"]  \u2014 symbol hidden\nobj[_private];        // \"secret\"\n\n// Well-known symbol: Symbol.iterator \u2014 make any object iterable\nclass Range {\n  constructor(from, to, step = 1) {\n    this.from = from; this.to = to; this.step = step;\n  }\n\n  [Symbol.iterator]() {\n    let current = this.from;\n    const { to, step } = this;\n    return {\n      next() {\n        if (current <= to) {\n          const value = current;\n          current += step;\n          return { value, done: false };\n        }\n        return { done: true };\n      }\n    };\n  }\n}\n\n[...new Range(1, 5)];        // [1, 2, 3, 4, 5]\n[...new Range(0, 10, 2)];    // [0, 2, 4, 6, 8, 10]\nfor (const n of new Range(1, 3)) console.log(n);  // 1, 2, 3",
+  "async_1": "// Execution order: sync -> microtasks -> macrotasks\nconsole.log(\"1 sync\");\n\nsetTimeout(() => console.log(\"4 macrotask\"), 0);\n\nPromise.resolve()\n  .then(() => console.log(\"2 microtask 1\"))\n  .then(() => console.log(\"3 microtask 2\"));\n\nconsole.log(\"1b sync\");\n\n// Output: \"1 sync\" -> \"1b sync\" -> \"2 microtask 1\" -> \"3 microtask 2\" -> \"4 macrotask\"\n\n// Key: ALL pending microtasks drain before ANY next macrotask runs\n\n// Queues:\n// Microtasks: Promise.then/catch/finally, queueMicrotask(), async/await continuations\n// Macrotasks: setTimeout, setInterval, setImmediate, I/O events, UI events",
+  "async_2": "// Creating a Promise\nconst p = new Promise((resolve, reject) => {\n  setTimeout(() => resolve(\"data\"), 1000);\n  // or: reject(new Error(\"failed\"))\n});\n\n// Consuming\np.then(data => console.log(data))\n .catch(err => console.error(err))\n .finally(() => console.log(\"always runs\"));\n\n// Promise combinators\nconst p1 = fetch(\"/api/users\");\nconst p2 = fetch(\"/api/orders\");\n\n// All resolve -> array of results | First reject -> rejects\nPromise.all([p1, p2]).then(([users, orders]) => { });\n\n// All settle -> array of {status, value/reason}\nPromise.allSettled([p1, p2]).then(results => {\n  results.forEach(r => {\n    if (r.status === \"fulfilled\") console.log(r.value);\n    else console.error(r.reason);\n  });\n});\n\n// First to settle (resolve or reject) wins\nPromise.race([p1, p2]).then(first => { });\n\n// First to FULFILL wins | AggregateError if all reject\nPromise.any([p1, p2]).then(first => { });\n\n// Already settled\nPromise.resolve(42).then(v => console.log(v));  // 42\nPromise.reject(new Error(\"no\")).catch(e => console.error(e));",
+  "async_3": "// async function always returns a Promise\nasync function fetchUser(id) {\n  const res = await fetch(`/api/users/${id}`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return await res.json();\n}\n\n// Error handling\nasync function safeLoad(id) {\n  try {\n    const user = await fetchUser(id);\n    return user;\n  } catch (err) {\n    console.error(\"Failed:\", err.message);\n    return null;\n  }\n}\n\n// Sequential vs Parallel \u2014 common performance gotcha\nasync function sequential() {\n  const a = await fetchUser(1);  // waits ~500ms\n  const b = await fetchUser(2);  // waits AFTER a resolves\n  // total time = time(1) + time(2)\n}\n\nasync function parallel() {\n  const [a, b] = await Promise.all([fetchUser(1), fetchUser(2)]);\n  // both started simultaneously\n  // total time \u2248 max(time(1), time(2))\n}\n\n// Async IIFE\n(async () => {\n  const data = await fetchUser(1);\n  console.log(data);\n})();",
+  "async_4": "// Generator function \u2014 uses function*\nfunction* range(start, end, step = 1) {\n  for (let i = start; i <= end; i += step) {\n    yield i;  // pause, return value, resume on next()\n  }\n}\n\nconst gen = range(1, 5);\ngen.next();  // { value: 1, done: false }\ngen.next();  // { value: 2, done: false }\n[...range(1, 5)];  // [1, 2, 3, 4, 5]\n\n// Infinite generator (lazy \u2014 doesn't compute until asked)\nfunction* naturals() {\n  let n = 1;\n  while (true) yield n++;\n}\nfunction take(n, gen) {\n  return Array.from({ length: n }, () => gen.next().value);\n}\ntake(5, naturals());  // [1, 2, 3, 4, 5]\n\n// Async generator \u2014 paginate lazily\nasync function* paginate(url) {\n  let page = 1;\n  while (true) {\n    const res = await fetch(`${url}?page=${page}`);\n    const { data, hasMore } = await res.json();\n    yield data;\n    if (!hasMore) return;\n    page++;\n  }\n}\n\n// Consume with for-await-of\nfor await (const page of paginate(\"/api/users\")) {\n  console.log(page);\n}",
+  "pat_1": "// var \u2014 hoisted and initialized to undefined\nconsole.log(x);  // undefined (not ReferenceError!)\nvar x = 5;\n\n// let/const \u2014 TDZ (Temporal Dead Zone)\n// console.log(y); // \u274c ReferenceError: Cannot access 'y' before init\nlet y = 5;\n\n// Function declarations \u2014 FULLY hoisted\ngreet(\"World\");  // \u2705 \"Hello World\" \u2014 works before definition\nfunction greet(name) { console.log(`Hello ${name}`); }\n\n// Function expressions \u2014 NOT hoisted\n// sayHi();  // \u274c TypeError: sayHi is not a function\nvar sayHi = function() { console.log(\"hi\"); };\n\n// Class declarations \u2014 hoisted but in TDZ\n// new Animal(\"cat\"); // \u274c ReferenceError\nclass Animal { constructor(n) { this.name = n; } }\nnew Animal(\"cat\");  // \u2705 fine after class definition",
+  "pat_2": "// Scope chain: inner -> outer -> global\nlet x = \"global\";\nfunction outer() {\n  let x = \"outer\";\n  function inner() {\n    let x = \"inner\";\n    console.log(x);  // \"inner\" \u2014 found immediately\n  }\n  inner();\n  console.log(x);    // \"outer\"\n}\nouter();\nconsole.log(x);      // \"global\"\n\n// IIFE \u2014 immediately invoked (wraps code in private scope)\nconst counter = (function() {\n  let count = 0;   // truly private, no external access\n  return {\n    inc: () => ++count,\n    dec: () => --count,\n    val: () => count,\n  };\n})();  // invoked immediately\n\n// let/const in for loops \u2014 per-iteration scope\nconst funcs = [];\nfor (let i = 0; i < 3; i++) {\n  funcs.push(() => i);  // each closure captures its OWN 'i'\n}\nfuncs.map(f => f());  // [0, 1, 2] \u2705",
+  "pat_3": "// Built-in error types\nnew Error(\"generic\")\nnew TypeError(\"wrong type\")\nnew RangeError(\"out of range\")\nnew ReferenceError(\"undefined variable\")\n\n// Custom error class\nclass AppError extends Error {\n  constructor(message, code, statusCode = 500) {\n    super(message);\n    this.name    = \"AppError\";\n    this.code    = code;\n    this.statusCode = statusCode;\n    if (Error.captureStackTrace) {\n      Error.captureStackTrace(this, AppError);\n    }\n  }\n}\n\nclass NotFoundError extends AppError {\n  constructor(resource) {\n    super(`${resource} not found`, \"NOT_FOUND\", 404);\n    this.name = \"NotFoundError\";\n  }\n}\n\n// Catching specific types\ntry {\n  throw new NotFoundError(\"User\");\n} catch (err) {\n  if (err instanceof NotFoundError) console.log(\"404:\", err.message);\n  else if (err instanceof AppError) console.log(\"App error:\", err.code);\n  else throw err;  // re-throw unknown errors\n}\n\n// Result pattern \u2014 no-throw style\nfunction safeDiv(a, b) {\n  if (b === 0) return { ok: false, error: \"Division by zero\" };\n  return { ok: true, value: a / b };\n}",
+  "pat_4": "// Proxy \u2014 wrap an object with a handler\nconst handler = {\n  get(target, prop, receiver) {\n    if (prop in target) return Reflect.get(target, prop, receiver);\n    throw new ReferenceError(`Property '${prop}' does not exist`);\n  },\n  set(target, prop, value, receiver) {\n    if (typeof value !== typeof target[prop] && target[prop] !== undefined) {\n      throw new TypeError(`'${prop}' must be ${typeof target[prop]}`);\n    }\n    return Reflect.set(target, prop, value, receiver);\n  },\n};\n\nconst user = new Proxy({ name: \"Ankit\", age: 25 }, handler);\nuser.name;           // \"Ankit\"\nuser.name = \"Dev\";   // \u2705 string = string\n// user.age = \"old\"; // \u274c TypeError: 'age' must be number\n// user.missing;     // \u274c ReferenceError\n\n// Reflect mirrors proxy traps with default behavior\nReflect.get(obj, \"key\")          // === obj[\"key\"]\nReflect.set(obj, \"key\", val)     // === obj[\"key\"] = val\nReflect.has(obj, \"key\")          // === \"key\" in obj\nReflect.deleteProperty(obj,\"key\") // === delete obj[\"key\"]",
+  "pat_5": "// Debounce \u2014 wait N ms after LAST call, then fire once\n// Use: search input, resize handler, form auto-save\nfunction debounce(fn, delay) {\n  let timerId;\n  return function(...args) {\n    clearTimeout(timerId);\n    timerId = setTimeout(() => fn.apply(this, args), delay);\n  };\n}\nconst onSearch = debounce(searchAPI, 300);\n// Type \"j\" -> type \"s\" -> only fires 300ms after last keystroke\n\n// Throttle \u2014 fire at most once per N ms\n// Use: scroll events, mousemove, API rate limiting\nfunction throttle(fn, limit) {\n  let lastRun = 0;\n  return function(...args) {\n    const now = Date.now();\n    if (now - lastRun >= limit) {\n      lastRun = now;\n      return fn.apply(this, args);\n    }\n  };\n}\nconst onScroll = throttle(updateUI, 100);  // max 10 calls/second\n\n// structuredClone \u2014 native deep copy\nconst clone = structuredClone({ a: 1, b: { c: [1,2,3] } });\n\n// Object.freeze \u2014 immutable (shallow)\nconst config = Object.freeze({ apiUrl: \"/api\", timeout: 5000 });\n// config.apiUrl = \"x\";  // silently fails (throws in strict mode)",
+  "mod_1": "// \u2501\u2501\u2501 math.js \u2501\u2501\u2501\nexport const PI = 3.14159;\nexport function add(a, b) { return a + b; }\nexport class Vector { constructor(x, y) { this.x = x; this.y = y; } }\n\n// Default export \u2014 one per module\nexport default class App { /* ... */ }\n\n// Re-export from another module\nexport { add as sum } from \"./utils.js\";\nexport * from \"./helpers.js\";\n\n// \u2501\u2501\u2501 main.js \u2501\u2501\u2501\nimport App from \"./App.js\";               // default import\nimport { PI, add } from \"./math.js\";     // named imports\nimport * as MathLib from \"./math.js\";    // namespace import\nimport { add as plus } from \"./math.js\"; // alias\n\n// Dynamic import \u2014 lazy load on demand (returns Promise)\nconst { default: HeavyModule } = await import(\"./heavy.js\");\n\n// \u2501\u2501\u2501 ESM vs CJS \u2501\u2501\u2501\n// CJS (Node.js traditional):\n// const fs = require(\"fs\");\n// module.exports = { myFunc };\n\n// ESM (modern):\n// import fs from \"fs\";\n// export { myFunc };\n\n// ESM: static, tree-shakeable, async | CJS: dynamic, sync",
+  "mod_2": "// Optional chaining\nconst url = config?.database?.primary?.host ?? \"localhost\";\n\n// Logical assignment\nconfig.timeout ??= 5000;  // assign if null/undefined\nconfig.debug   ||= false; // assign if falsy\nconfig.active  &&= true;  // assign if truthy\n\n// Numeric separators (readability)\nconst MILLION = 1_000_000;\nconst HEX     = 0xFF_EC_D8_12;\n\n// Object.hasOwn (ES2022, preferred over hasOwnProperty)\nObject.hasOwn(user, \"name\");\n\n// Array at() \u2014 negative indexing\narr.at(-1);  // last element\narr.at(-2);  // second-to-last\n\n// structuredClone \u2014 native deep copy\nconst deep = structuredClone({ nested: { arr: [1,2,3] } });\n\n// Error cause (ES2022)\ntry { fetchData(); }\ncatch (err) {\n  throw new Error(\"Failed to load\", { cause: err });\n}\n\n// Promise.allSettled \u2014 when you don't want all-or-nothing\nconst results = await Promise.allSettled([p1, p2, p3]);\nconst succeeded = results.filter(r => r.status === \"fulfilled\");\nconst failed    = results.filter(r => r.status === \"rejected\");",
+  "mod_3": "const Ok  = value => ({ ok: true,  value });\nconst Err = error => ({ ok: false, error });\n\n// Wrap async operations\nasync function fetchUser(id) {\n  try {\n    const res = await fetch(`/api/users/${id}`);\n    if (!res.ok) return Err(`HTTP ${res.status}`);\n    return Ok(await res.json());\n  } catch (e) {\n    return Err(e.message);\n  }\n}\n\n// Clean consumption \u2014 no try/catch at the call site\nconst result = await fetchUser(1);\nif (!result.ok) {\n  console.error(\"Error:\", result.error);\n  return;\n}\nconst user = result.value;\n\n// Generic safe wrapper\nconst safe = async fn => {\n  try { return Ok(await fn()); }\n  catch (e) { return Err(e); }\n};\n\nconst { ok, value, error } = await safe(() => loadConfig());",
+  "mod_4": "class QueryBuilder {\n  #table = '';\n  #conditions = [];\n  #columns = ['*'];\n  #limit = null;\n  #offset = 0;\n\n  from(table)     { this.#table = table; return this; }\n  select(...cols) { this.#columns = cols; return this; }\n  where(cond)     { this.#conditions.push(cond); return this; }\n  limit(n)        { this.#limit = n; return this; }\n  offset(n)       { this.#offset = n; return this; }\n\n  build() {\n    let sql = `SELECT ${this.#columns.join(\", \")} FROM ${this.#table}`;\n    if (this.#conditions.length)\n      sql += ` WHERE ${this.#conditions.join(\" AND \")}`;\n    if (this.#limit !== null) sql += ` LIMIT ${this.#limit}`;\n    if (this.#offset) sql += ` OFFSET ${this.#offset}`;\n    return sql;\n  }\n}\n\nconst query = new QueryBuilder()\n  .from(\"users\")\n  .select(\"id\", \"name\", \"email\")\n  .where(\"active = true\")\n  .where(\"age > 18\")\n  .limit(10)\n  .offset(20)\n  .build();\n// \"SELECT id, name, email FROM users WHERE active = true AND age > 18 LIMIT 10 OFFSET 20\" ",
+};
+
+// ── TOPICS ──────────────────────────────────────────────────────────────────
+const C = CODE_BLOCKS;
+
+const TOPICS = [
+{
+  id:'variables', num:'01', title:'Variables & Types', tag:'Fundamentals',
+  desc:'JS is dynamically typed — variables have no declared type and can hold any value at any time. Scoping, coercion, and type checks all behave differently from Java.',
+  sections:[
+    { heading:'var / let / const', text:'Use <code>const</code> by default, <code>let</code> when you need to reassign, never <code>var</code>. Unlike Java\'s typed declarations, these carry no type information — they only define scoping rules.', javaNote:'Java: <code>int x = 5;</code> — JS: <code>const x = 5;</code>. No type keyword. The variable can hold any type later.', code:C.vars_1 },
+    { heading:'Primitive Types', text:'JS has 7 primitive types. <code>typeof</code> is your runtime type inspector — but it has one infamous quirk with <code>null</code>.', gotcha:'<code>typeof null === "object"</code> — this is a 30-year-old bug in JS that can never be fixed for backwards compatibility. Always check <code>val === null</code> explicitly.', code:C.vars_2 },
+    { heading:'Type Coercion & Equality', text:'Always use <code>===</code> (strict equality). <code>==</code> triggers type coercion with counterintuitive results.', gotcha:'<code>==</code> coercion rules are complex and inconsistent. The only valid use of <code>==</code> is <code>x == null</code> to check for both null and undefined simultaneously.', code:C.vars_3 },
+    { heading:'Template Literals & Strings', text:'Template literals use backticks and support multi-line strings and embedded expressions with <code>${}</code>.', javaNote:'Similar to Java 15 text blocks, but template literals have been in JS since ES6 (2015) and support embedded expressions.', code:C.vars_4 },
+  ],
+  exercises:[
+    { id:'ex-v1', title:'Type Detective', desc:'Write <code>solution(val)</code> that returns the true type as a string: <code>"number"</code>, <code>"string"</code>, <code>"boolean"</code>, <code>"null"</code>, <code>"undefined"</code>, <code>"array"</code>, <code>"object"</code>, <code>"function"</code>, <code>"symbol"</code>, <code>"bigint"</code>.',
+      starter:'function solution(val) {\n  // Handle typeof null === "object" quirk\n  // Distinguish arrays from plain objects\n}',
+      hint:'Check for null first with ===, then use Array.isArray() for arrays, then typeof for everything else.',
+      tests:[
+        {desc:'solution(42) === "number"', fn:s=>s(42)==='number'},
+        {desc:'solution("hi") === "string"', fn:s=>s("hi")==='string'},
+        {desc:'solution(null) === "null"', fn:s=>s(null)==='null'},
+        {desc:'solution(undefined) === "undefined"', fn:s=>s(undefined)==='undefined'},
+        {desc:'solution([]) === "array"', fn:s=>s([])==='array'},
+        {desc:'solution({}) === "object"', fn:s=>s({})==='object'},
+        {desc:'solution(() => {}) === "function"', fn:s=>s(()=>{})==='function'},
+        {desc:'solution(true) === "boolean"', fn:s=>s(true)==='boolean'},
+      ]},
+    { id:'ex-v2', title:'Safe Number Parser', desc:'Write <code>solution(str)</code> that parses a string to a number, returning the number or <code>null</code> if it is not a valid finite number. Handle: empty string, whitespace-only, "Infinity", "NaN".',
+      starter:'function solution(str) {\n  // Return parsed number or null if invalid\n  // "42" -> 42, "" -> null, "Infinity" -> null\n}',
+      hint:'Use Number(str) to parse, then Number.isFinite() to validate. Check for empty/whitespace string first.',
+      tests:[
+        {desc:'solution("42") === 42', fn:s=>s("42")===42},
+        {desc:'solution("3.14") === 3.14', fn:s=>s("3.14")===3.14},
+        {desc:'solution("") === null', fn:s=>s("")===null},
+        {desc:'solution("  ") === null', fn:s=>s("  ")===null},
+        {desc:'solution("abc") === null', fn:s=>s("abc")===null},
+        {desc:'solution("Infinity") === null', fn:s=>s("Infinity")===null},
+        {desc:'solution("-5") === -5', fn:s=>s("-5")===-5},
+      ]},
+  ]
+},
+{
+  id:'functions', num:'02', title:'Functions & Closures', tag:'Core Concepts',
+  desc:'Functions are first-class citizens in JS — stored in variables, passed as arguments, returned from other functions. The <code>this</code> keyword behaves very differently from Java.',
+  sections:[
+    { heading:'Function Flavors', text:'Three ways to define functions — each with different hoisting behaviour and <code>this</code> semantics.', javaNote:'Java lambdas are single-method interface implementations. JS arrow functions are true anonymous functions stored in variables — no interface needed.', code:C.fn_1 },
+    { heading:'The this Keyword', text:'<code>this</code> in JS is determined at call-time, not definition-time. Arrow functions do not have their own <code>this</code> — they inherit from the enclosing scope.', gotcha:'<code>this</code> is the #1 source of JS confusion for Java devs. Rule: use arrow functions inside class methods when passing callbacks to avoid losing <code>this</code>.', javaNote:'In Java, <code>this</code> always refers to the current instance. In JS, <code>this</code> depends on HOW the function is called — it can be anything.', code:C.fn_2 },
+    { heading:'Closures', text:'A closure is a function that remembers variables from its outer scope even after the outer function has returned.', javaNote:'Java lambdas also close over effectively-final variables. JS closures are live — the inner function shares the actual variable, not a copy.', code:C.fn_3 },
+    { heading:'Higher-Order Functions & Currying', text:'Functions that take or return other functions. This enables powerful composition patterns.', code:C.fn_4 },
+  ],
+  exercises:[
+    { id:'ex-f1', title:'Make Multiplier (Currying)', desc:'Write <code>solution(n)</code> that returns a new function which multiplies its argument by <code>n</code>. Example: <code>solution(3)(7) === 21</code>.',
+      starter:'function solution(n) {\n  // Return a function that multiplies its input by n\n}',
+      hint:'This is currying — just return an arrow function from inside.',
+      tests:[
+        {desc:'solution(3)(7) === 21', fn:s=>s(3)(7)===21},
+        {desc:'solution(2)(10) === 20', fn:s=>s(2)(10)===20},
+        {desc:'const double = solution(2); double(5) === 10', fn:s=>{const d=s(2);return d(5)===10;}},
+        {desc:'solution(0)(999) === 0', fn:s=>s(0)(999)===0},
+        {desc:'solution(-1)(5) === -5', fn:s=>s(-1)(5)===-5},
+      ]},
+    { id:'ex-f2', title:'Memoize', desc:'Implement <code>solution(fn)</code> that returns a memoized version of <code>fn</code>. Cache results using a Map keyed by JSON-serialized arguments.',
+      starter:'function solution(fn) {\n  // Return a memoized version of fn\n  // Cache results: same args -> same result, fn only called once\n}',
+      hint:'Use a Map with JSON.stringify(args) as the key. Check cache before calling fn.',
+      tests:[
+        {desc:'Returns correct result', fn:s=>{const f=s(x=>x*2);return f(5)===10;}},
+        {desc:'fn called only once for same args', fn:s=>{let calls=0;const f=s(x=>{calls++;return x*x;});f(4);f(4);f(4);return calls===1;}},
+        {desc:'Different args have separate cache entries', fn:s=>{const f=s(x=>x*2);return f(3)===6&&f(7)===14;}},
+        {desc:'Works with multiple arguments', fn:s=>{const add=s((a,b)=>a+b);return add(2,3)===5&&add(2,3)===5;}},
+      ]},
+    { id:'ex-f3', title:'Function Pipeline (pipe)', desc:'Implement <code>solution(...fns)</code> that returns a function piping input left-to-right through each fn. <code>solution(f, g, h)(x)</code> equals <code>h(g(f(x)))</code>.',
+      starter:'function solution(...fns) {\n  // Return a function that pipes input through all fns left to right\n}',
+      hint:'Use Array.reduce() on the fns array, starting with the initial value and applying each function.',
+      tests:[
+        {desc:'Single function', fn:s=>s(x=>x+1)(5)===6},
+        {desc:'Two functions left-to-right', fn:s=>s(x=>x*2,x=>x+1)(3)===7},
+        {desc:'Three functions: (4+1)*2 - 3 = 7', fn:s=>{const p=s(x=>x+1,x=>x*2,x=>x-3);return p(4)===7;}},
+        {desc:'String transforms (slugify)', fn:s=>{const slug=s(str=>str.trim(),str=>str.toLowerCase(),str=>str.replace(/\s+/g,'-'));return slug('  Hello World  ')==='hello-world';}},
+      ]},
+  ]
+},
+{
+  id:'arrays', num:'03', title:'Arrays & Iteration', tag:'Collections',
+  desc:'JS arrays are dynamic, untyped, and packed with functional methods. Think Java Streams — but baked directly into the array prototype and chainable without a stream() wrapper.',
+  sections:[
+    { heading:'Core Array Methods (map / filter / reduce)', text:'The functional trio. These return new arrays and are the backbone of JS data transformations.', javaNote:'These map directly to Java Stream operations: <code>map()</code> ↔ <code>stream().map()</code>, <code>filter()</code> ↔ <code>stream().filter()</code>, <code>reduce()</code> ↔ <code>stream().reduce()</code>.', code:C.arr_1 },
+    { heading:'Search & Testing', text:'Declarative ways to find elements and test conditions against arrays.', code:C.arr_2 },
+    { heading:'Mutation Methods & Sorting', text:'These modify the array in-place. Know them to read code, but prefer immutable alternatives.', gotcha:'<code>Array.sort()</code> converts elements to strings by default. <code>[10,9,2].sort()</code> gives <code>[10, 2, 9]</code> because "10" &lt; "2" lexicographically. Always pass a comparator.', code:C.arr_3 },
+    { heading:'Modern: groupBy, from, at', text:'Newer and lesser-known but very useful array APIs.', code:C.arr_4 },
+  ],
+  exercises:[
+    { id:'ex-a1', title:'Array Statistics', desc:'Write <code>solution(arr)</code> that takes a number array and returns <code>{ min, max, sum, avg, median }</code>. For even-length arrays, median is the average of the two middle values.',
+      starter:'function solution(arr) {\n  // Return { min, max, sum, avg, median }\n  // Round to 2 decimal places: Math.round(x * 100) / 100\n}',
+      hint:'Use Math.min(...arr) or reduce for min/max. For median, sort a copy with [...arr].sort((a,b)=>a-b) and pick the middle.',
+      tests:[
+        {desc:'sum', fn:s=>s([1,2,3,4,5]).sum===15},
+        {desc:'avg', fn:s=>s([1,2,3,4,5]).avg===3},
+        {desc:'min', fn:s=>s([1,2,3,4,5]).min===1},
+        {desc:'max', fn:s=>s([1,2,3,4,5]).max===5},
+        {desc:'median (odd length)', fn:s=>s([1,2,3,4,5]).median===3},
+        {desc:'median (even length) [1,2,3,4] => 2.5', fn:s=>s([1,2,3,4]).median===2.5},
+      ]},
+    { id:'ex-a2', title:'Group By', desc:'Implement <code>solution(arr, keyFn)</code> that groups array elements into an object by the key returned by <code>keyFn(element)</code>.',
+      starter:'function solution(arr, keyFn) {\n  // Group elements by the key returned from keyFn\n}',
+      hint:'Use reduce with an accumulator object. Use ??= to lazily initialize arrays: acc[key] ??= []',
+      tests:[
+        {desc:'Groups by even/odd', fn:s=>{const r=s([1,2,3,4,5],x=>x%2===0?'even':'odd');return JSON.stringify(r.odd)==='[1,3,5]'&&JSON.stringify(r.even)==='[2,4]';}},
+        {desc:'Groups objects by property', fn:s=>{const p=[{n:'A',d:'eng'},{n:'B',d:'hr'},{n:'C',d:'eng'}];const r=s(p,p=>p.d);return r.eng.length===2&&r.hr.length===1;}},
+        {desc:'Single group', fn:s=>{const r=s([1,2,3],()=>'all');return r.all.length===3;}},
+        {desc:'Empty array returns {}', fn:s=>JSON.stringify(s([],x=>x))==='{}'},
+      ]},
+  ]
+},
+{
+  id:'objects', num:'04', title:'Objects & Destructuring', tag:'Data Structures',
+  desc:'In JS, almost everything is an object. Mastering object manipulation, destructuring, and modern patterns like Map/Set is essential.',
+  sections:[
+    { heading:'Object Fundamentals', text:'Objects are dynamic key-value stores. Unlike Java POJOs, you can add/remove properties at any time — no schema enforced at runtime.', javaNote:'JS objects are closer to Java\'s <code>Map&lt;String, Object&gt;</code> than to Java classes. Properties are dynamic. TypeScript adds compile-time schema checks.', code:C.obj_1 },
+    { heading:'Destructuring', text:'Extract values from objects and arrays into variables. One of the most-used ES6 features — you will see it everywhere.', code:C.obj_2 },
+    { heading:'Spread, Rest & Merging', text:'Spread syntax provides clean object/array copying and merging. Remember it is shallow.', gotcha:'Spread creates a <em>shallow</em> copy — nested objects are still shared references. Use <code>structuredClone()</code> for deep copies.', code:C.obj_3 },
+    { heading:'Map & Set', text:'Use <code>Map</code> when you need non-string keys. Use <code>Set</code> for unique collections.', javaNote:'JS <code>Map</code> ≈ Java <code>LinkedHashMap</code> (insertion order). JS <code>Set</code> ≈ Java <code>LinkedHashSet</code>.', code:C.obj_4 },
+  ],
+  exercises:[
+    { id:'ex-o1', title:'Pick & Omit', desc:'Implement <code>solution.pick(obj, keys)</code> returning only specified keys, and <code>solution.omit(obj, keys)</code> returning all keys except specified. Neither should mutate the original.',
+      starter:'const solution = {\n  pick(obj, keys) {\n    // Return new object with only specified keys\n  },\n  omit(obj, keys) {\n    // Return new object without specified keys\n  }\n};',
+      hint:'Use Object.fromEntries() with a filtered Object.entries(). For pick, keep matching keys. For omit, keep non-matching keys.',
+      tests:[
+        {desc:'pick extracts specified keys', fn:s=>{const r=s.pick({a:1,b:2,c:3},['a','c']);return r.a===1&&r.c===3&&!('b'in r);}},
+        {desc:'pick ignores non-existent keys', fn:s=>{const r=s.pick({a:1},['a','z']);return r.a===1&&!('z'in r);}},
+        {desc:'omit removes specified keys', fn:s=>{const r=s.omit({a:1,b:2,c:3},['b']);return r.a===1&&r.c===3&&!('b'in r);}},
+        {desc:'omit with multiple keys', fn:s=>{const r=s.omit({a:1,b:2,c:3,d:4},['a','d']);return Object.keys(r).length===2&&r.b===2&&r.c===3;}},
+        {desc:'Does not mutate original', fn:s=>{const o={a:1,b:2,c:3};s.pick(o,['a']);s.omit(o,['a']);return Object.keys(o).length===3;}},
+      ]},
+    { id:'ex-o2', title:'Deep Merge', desc:'Implement <code>solution(target, source)</code> that recursively merges source into target. Plain objects are merged recursively. Arrays and primitives in source override target. Do not mutate either input.',
+      starter:'function solution(target, source) {\n  // Recursively merge source into target\n  // Plain objects: merge recursively\n  // Arrays/primitives: source wins\n  // Do not mutate inputs\n}',
+      hint:'Check if both values at a key are plain objects — if so, recurse. Otherwise use source value. Spread for shallow copy to avoid mutation.',
+      tests:[
+        {desc:'Merges flat objects', fn:s=>{const r=s({a:1,b:2},{b:3,c:4});return r.a===1&&r.b===3&&r.c===4;}},
+        {desc:'Merges nested objects', fn:s=>{const r=s({a:{x:1,y:2}},{a:{y:9,z:3}});return r.a.x===1&&r.a.y===9&&r.a.z===3;}},
+        {desc:'Source array overrides target', fn:s=>{const r=s({a:[1,2]},{a:[3,4,5]});return JSON.stringify(r.a)==='[3,4,5]';}},
+        {desc:'Does not mutate inputs', fn:s=>{const t={a:{x:1}},src={a:{y:2}};s(t,src);return !('y'in t.a);}},
+      ]},
+  ]
+},
+{
+  id:'oop', num:'05', title:'OOP & Classes', tag:'Object-Oriented',
+  desc:'JS uses prototypal inheritance under the hood — ES6 classes are syntactic sugar. Understanding both lets you debug issues and write cleaner code.',
+  sections:[
+    { heading:'The Prototype Chain', text:'Every JS object has a hidden [[Prototype]] link. Property lookup walks this chain until found or until null.', javaNote:'Java has a fixed class hierarchy resolved at compile time. JS prototype chains are dynamic runtime objects — you can even add methods to built-in prototypes (though you usually should not).', code:C.oop_1 },
+    { heading:'ES6 Classes', text:'Classes are syntactic sugar over prototypes. Under the hood, methods go on the prototype, not each instance — saving memory.', code:C.oop_2 },
+    { heading:'Mixins & Composition', text:'JS has no multiple inheritance. Use mixins (functions that extend a base class) to compose independent behaviours.', code:C.oop_3 },
+    { heading:'Symbols & Custom Iterables', text:'Symbols are unique primitive values. Well-known symbols like <code>Symbol.iterator</code> hook into JS language internals.', code:C.oop_4 },
+  ],
+  exercises:[
+    { id:'ex-oop1', title:'Implement a Stack', desc:'Create a <code>solution</code> class <code>Stack</code> with: <code>push(val)</code>, <code>pop()</code> (returns value or undefined), <code>peek()</code>, <code>isEmpty()</code>, <code>size</code> getter, and <code>[Symbol.iterator]</code> iterating top-to-bottom.',
+      starter:'class Stack {\n  // push(val), pop(), peek(), isEmpty()\n  // size getter\n  // [Symbol.iterator] top-to-bottom\n}\n\nconst solution = Stack;',
+      hint:'Store values in a private array. For Symbol.iterator, use a generator or yield from the end of the array backwards.',
+      tests:[
+        {desc:'push and size', fn:s=>{const st=new s();st.push(1);st.push(2);return st.size===2;}},
+        {desc:'pop returns top', fn:s=>{const st=new s();st.push(1);st.push(2);return st.pop()===2;}},
+        {desc:'pop reduces size', fn:s=>{const st=new s();st.push(1);st.push(2);st.pop();return st.size===1;}},
+        {desc:'peek does not remove', fn:s=>{const st=new s();st.push(1);st.push(2);st.peek();return st.size===2&&st.peek()===2;}},
+        {desc:'isEmpty', fn:s=>{const st=new s();return st.isEmpty()&&(st.push(1),!st.isEmpty());}},
+        {desc:'pop on empty returns undefined', fn:s=>{const st=new s();return st.pop()===undefined;}},
+        {desc:'Iterable top-to-bottom', fn:s=>{const st=new s();st.push(1);st.push(2);st.push(3);return JSON.stringify([...st])==='[3,2,1]';}},
+      ]},
+    { id:'ex-oop2', title:'EventEmitter', desc:'Implement <code>solution</code> as class <code>EventEmitter</code> with: <code>on(event, fn)</code>, <code>off(event, fn)</code>, <code>emit(event, ...args)</code>, <code>once(event, fn)</code> (fires exactly once).',
+      starter:'class EventEmitter {\n  // on(event, fn)   — subscribe\n  // off(event, fn)  — unsubscribe\n  // emit(event, ...args) — fire all listeners\n  // once(event, fn) — auto-remove after first call\n}\n\nconst solution = EventEmitter;',
+      hint:'Use a Map of event -> Set of listeners. For once(), wrap listener in a wrapper that calls off() then the original listener.',
+      tests:[
+        {desc:'on + emit', fn:s=>{const e=new s();let r=0;e.on('x',v=>r=v);e.emit('x',42);return r===42;}},
+        {desc:'Multiple listeners fired', fn:s=>{const e=new s();let r=0;e.on('x',()=>r++);e.on('x',()=>r++);e.emit('x');return r===2;}},
+        {desc:'off removes listener', fn:s=>{const e=new s();let r=0;const fn=()=>r++;e.on('x',fn);e.off('x',fn);e.emit('x');return r===0;}},
+        {desc:'once fires exactly once', fn:s=>{const e=new s();let r=0;e.once('x',()=>r++);e.emit('x');e.emit('x');e.emit('x');return r===1;}},
+        {desc:'emit passes args', fn:s=>{const e=new s();let res;e.on('x',(a,b)=>res=a+b);e.emit('x',3,4);return res===7;}},
+      ]},
+  ]
+},
+{
+  id:'async', num:'06', title:'Async Programming', tag:'Async / Concurrency',
+  desc:'JS is single-threaded with an event loop. Async operations use callbacks, Promises, or async/await. Understanding the execution model is key.',
+  sections:[
+    { heading:'The Event Loop', text:'JS executes one thing at a time. Async ops are scheduled into queues. Microtasks (Promises) always run before the next macrotask (setTimeout).', javaNote:'Java has true threads and blocking I/O. JS has one thread and non-blocking I/O. Instead of spawning threads, you register callbacks. The event loop drives everything.', code:C.async_1 },
+    { heading:'Promises', text:'A Promise represents a future value. It starts pending and settles to fulfilled or rejected. Settled promises cannot change state.', code:C.async_2 },
+    { heading:'async / await', text:'<code>async</code> functions always return a Promise. <code>await</code> suspends the function — not the thread — until the Promise resolves.', javaNote:'Similar to Java\'s CompletableFuture.thenApply, but vastly more readable. The code looks synchronous but executes asynchronously.', code:C.async_3 },
+    { heading:'Generators & Async Generators', text:'Generators are pauseable functions using <code>yield</code>. Async generators combine async + lazy — great for streaming or paginated data.', code:C.async_4 },
+  ],
+  exercises:[
+    { id:'ex-as1', title:'Promise Delay + Sequence', desc:'Write <code>solution(ms)</code> returning a Promise that resolves with <code>ms</code> after <code>ms</code> milliseconds. Also write <code>solution.sequence(tasks)</code> that runs an array of async functions <em>sequentially</em> and returns results in order.',
+      starter:'function solution(ms) {\n  // Return a Promise that resolves with ms after ms milliseconds\n}\n\nsolution.sequence = async function(tasks) {\n  // Run tasks[] sequentially (not parallel)\n  // Return array of results in order\n};',
+      hint:'Use new Promise + setTimeout for delay. For sequence, use a for...of loop with await (NOT Promise.all which is parallel).',
+      tests:[
+        {desc:'Resolves with ms value', fn:async s=>{const r=await s(10);return r===10;}},
+        {desc:'Actually waits ~30ms', fn:async s=>{const t=Date.now();await s(30);return Date.now()-t>=25;}},
+        {desc:'sequence collects results in order', fn:async s=>{const tasks=[()=>Promise.resolve(1),()=>Promise.resolve(2),()=>Promise.resolve(3)];const r=await s.sequence(tasks);return JSON.stringify(r)==='[1,2,3]';}},
+        {desc:'sequence is truly sequential', fn:async s=>{const order=[];const tasks=[async()=>{await s(30);order.push(1);return 1;},async()=>{order.push(2);return 2;}];await s.sequence(tasks);return order[0]===1&&order[1]===2;}},
+      ]},
+    { id:'ex-as2', title:'Retry with Backoff', desc:'Implement <code>solution(asyncFn, maxAttempts, delayMs)</code>. Call <code>asyncFn()</code> up to <code>maxAttempts</code> times. On rejection, wait <code>delayMs</code> ms before retrying (doubles each time). Throw the last error if all attempts fail.',
+      starter:'async function solution(asyncFn, maxAttempts, delayMs = 50) {\n  // Try asyncFn() up to maxAttempts times\n  // Wait delayMs before first retry, double each time\n  // If all attempts fail, throw the last error\n}',
+      hint:'Use a for loop. On catch, if it is the last attempt re-throw. Otherwise await a delay (new Promise+setTimeout) before continuing.',
+      tests:[
+        {desc:'Returns result on first try', fn:async s=>{const r=await s(()=>Promise.resolve(42),3);return r===42;}},
+        {desc:'Retries on failure and succeeds', fn:async s=>{let calls=0;const fn=()=>++calls<3?Promise.reject(new Error('fail')):Promise.resolve('ok');const r=await s(fn,3,10);return r==='ok'&&calls===3;}},
+        {desc:'Throws after max attempts', fn:async s=>{let err;try{await s(()=>Promise.reject(new Error('always')),2,10);}catch(e){err=e;}return err?.message==='always';}},
+      ]},
+  ]
+},
+{
+  id:'patterns', num:'07', title:'Patterns & Internals', tag:'JS Specific',
+  desc:'Hoisting, scope, the module system, Proxy/Reflect, and performance patterns like debounce/throttle. These are uniquely JS and often trip up developers from other languages.',
+  sections:[
+    { heading:'Hoisting & Temporal Dead Zone', text:'<code>var</code> declarations are hoisted and initialized to <code>undefined</code>. <code>let</code>/<code>const</code>/<code>class</code> are hoisted but not initialized — accessing them before their declaration throws a ReferenceError (the TDZ).', javaNote:'In Java, you cannot use a variable before declaring it. In JS, <code>var</code> lets you (value is <code>undefined</code>). This is why you should always use <code>const</code>/<code>let</code>.', code:C.pat_1 },
+    { heading:'Scope Chain & IIFE', text:'JS looks up variables by walking the scope chain outward. IIFEs (Immediately Invoked Function Expressions) were the pre-module way to create private scope.', code:C.pat_2 },
+    { heading:'Custom Error Types', text:'JS has built-in error types and supports custom error classes. Use them to build structured error hierarchies.', code:C.pat_3 },
+    { heading:'Proxy & Reflect', text:'<code>Proxy</code> intercepts fundamental object operations. <code>Reflect</code> provides the default behaviour. Vue 3\'s reactivity system is built on Proxy.', code:C.pat_4 },
+    { heading:'Debounce, Throttle & Performance', text:'Two essential rate-limiting patterns. Every frontend dev needs these.', code:C.pat_5 },
+  ],
+  exercises:[
+    { id:'ex-p1', title:'Debounce', desc:'Implement <code>solution(fn, delay)</code> returning a debounced version of <code>fn</code>. The debounced function only calls <code>fn</code> after it has not been called for <code>delay</code> milliseconds. Each new call resets the timer.',
+      starter:'function solution(fn, delay) {\n  // Return a debounced function\n  // Only calls fn after delay ms of silence\n}',
+      hint:'Store a timer ID in closure. Each call: clearTimeout(id), then id = setTimeout(fn, delay).',
+      tests:[
+        {desc:'Calls fn once after burst of calls', fn:async s=>new Promise(res=>{let n=0;const d=s(()=>n++,40);d();d();d();setTimeout(()=>res(n===1),100);})},
+        {desc:'Does not call fn if called again before delay', fn:async s=>new Promise(res=>{let n=0;const d=s(()=>n++,80);d();setTimeout(()=>d(),40);setTimeout(()=>res(n===0),60);})},
+        {desc:'Passes args to fn', fn:async s=>new Promise(res=>{let result;const d=s((a,b)=>result=a+b,40);d(3,4);setTimeout(()=>res(result===7),100);})},
+      ]},
+    { id:'ex-p2', title:'Deep Freeze', desc:'Implement <code>solution(obj)</code> that recursively freezes an object — including all nested objects and arrays. Return the frozen object.',
+      starter:'function solution(obj) {\n  // Recursively freeze obj and all nested objects/arrays\n  // Return the frozen object\n}',
+      hint:'Call Object.freeze() on obj, then recurse into any values that are non-null objects not already frozen.',
+      tests:[
+        {desc:'Freezes top level', fn:s=>{const o=s({a:1,b:2});try{o.a=99;}catch(e){}return o.a===1;}},
+        {desc:'Freezes nested objects', fn:s=>{const o=s({a:{b:{c:42}}});try{o.a.b.c=99;}catch(e){}return o.a.b.c===42;}},
+        {desc:'Freezes nested arrays', fn:s=>{const o=s({list:[1,2,3]});try{o.list.push(4);}catch(e){}return o.list.length===3;}},
+        {desc:'Returns the object', fn:s=>{const orig={a:1};return s(orig)===orig;}},
+      ]},
+  ]
+},
+{
+  id:'modules', num:'08', title:'Modules & Modern JS', tag:'ES Modules',
+  desc:'ESM, modern syntax additions, and patterns that show up in every modern JS codebase.',
+  sections:[
+    { heading:'ES Modules (ESM)', text:'Modern JS uses static imports/exports. Tree-shakeable, async-loadable, and the standard for browsers and Node.js.', javaNote:'ESM is the equivalent of Java\'s package system, but file-based. One module = one file. Exports are explicit, not class-level visibility modifiers.', code:C.mod_1 },
+    { heading:'Modern Syntax Cheatsheet', text:'Essential modern JS features consolidated in one place — logical assignment, numeric separators, structuredClone, and more.', code:C.mod_2 },
+    { heading:'Pattern: Result Type', text:'A functional error-handling pattern that avoids try/catch noise — popular in TypeScript codebases.', code:C.mod_3 },
+    { heading:'Pattern: Builder & Fluent API', text:'Return <code>this</code> from methods to enable chaining — like Java\'s StringBuilder.', code:C.mod_4 },
+  ],
+  exercises:[
+    { id:'ex-m1', title:'Query Builder', desc:'Implement <code>solution</code> as class <code>QueryBuilder</code> with fluent API: <code>.from(table)</code>, <code>.select(...cols)</code>, <code>.where(condition)</code>, <code>.limit(n)</code>, <code>.build()</code> returning a SQL string. Multiple <code>.where()</code> calls joined with AND.',
+      starter:'class QueryBuilder {\n  constructor() {\n    // Initialize state\n  }\n  from(table)      { return this; }\n  select(...cols)  { return this; }\n  where(condition) { return this; }\n  limit(n)         { return this; }\n  build() { /* return SQL string */ }\n}\n\nconst solution = QueryBuilder;',
+      hint:'Store state in instance variables. Each method updates state and returns this. build() assembles the SQL string.',
+      tests:[
+        {desc:'Basic SELECT FROM', fn:s=>new s().from('users').build()==='SELECT * FROM users'},
+        {desc:'SELECT with columns', fn:s=>new s().from('users').select('id','name').build()==='SELECT id, name FROM users'},
+        {desc:'WHERE clause', fn:s=>new s().from('users').where('active = true').build()==='SELECT * FROM users WHERE active = true'},
+        {desc:'Multiple WHERE joined with AND', fn:s=>{const q=new s().from('users').where('active = true').where('age > 18').build();return q==='SELECT * FROM users WHERE active = true AND age > 18';}},
+        {desc:'LIMIT clause', fn:s=>new s().from('users').limit(10).build()==='SELECT * FROM users LIMIT 10'},
+        {desc:'Full query', fn:s=>{const q=new s().from('orders').select('id','total').where('status = "paid"').limit(5).build();return q==='SELECT id, total FROM orders WHERE status = "paid" LIMIT 5';}},
+      ]},
+    { id:'ex-m2', title:'Observable Value', desc:'Implement <code>solution(initialValue)</code> returning an observable with: <code>get()</code>, <code>set(val)</code>, <code>subscribe(fn)</code> (called with newVal, oldVal on every set), <code>computed(fn)</code> (returns new observable = fn(val), auto-updates when parent changes).',
+      starter:'function solution(initialValue) {\n  // Return an observable object with:\n  // get(), set(val), subscribe(fn), computed(fn)\n}',
+      hint:'Store value and array of subscribers. set() updates value and calls all subscribers. computed() creates a new observable and subscribes to parent.',
+      tests:[
+        {desc:'get() returns initial value', fn:s=>s(42).get()===42},
+        {desc:'set() updates value', fn:s=>{const o=s(1);o.set(2);return o.get()===2;}},
+        {desc:'subscribe called on set', fn:s=>{const o=s(1);let r;o.subscribe(v=>r=v);o.set(99);return r===99;}},
+        {desc:'subscribe gets (newVal, oldVal)', fn:s=>{const o=s(10);let n,old;o.subscribe((nv,ov)=>{n=nv;old=ov;});o.set(20);return n===20&&old===10;}},
+        {desc:'computed() derives value', fn:s=>{const n=s(5);const d=n.computed(v=>v*2);return d.get()===10;}},
+        {desc:'computed() auto-updates', fn:s=>{const n=s(5);const d=n.computed(v=>v*2);n.set(10);return d.get()===20;}},
+      ]},
+  ]
+},
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+const state = {
+  activeTopic: null,
+  completed: new Set(JSON.parse(localStorage.getItem('jdd_done')||'[]')),
+  points: JSON.parse(localStorage.getItem('jdd_pts')||'{}'),
+  editors: {},
+};
+const save = () => {
+  localStorage.setItem('jdd_done', JSON.stringify([...state.completed]));
+  localStorage.setItem('jdd_pts', JSON.stringify(state.points));
+};
+const totalPts = () => Object.values(state.points).reduce((a,b)=>a+b,0);
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderSidebar() {
+  document.getElementById('sidebar').innerHTML =
+    '<div class="sb-label">Course</div>' +
+    TOPICS.map(t => {
+      const active = state.activeTopic === t.id;
+      const done = state.completed.has(t.id);
+      return `<button class="nav-item${active?' active':''}${done?' done':''}" onclick="loadTopic('${t.id}')">
+        <span class="nav-num">${t.num}</span>
+        <span class="nav-title">${t.title}</span>
+        <span class="nav-dot">${done?'✓':''}</span>
+      </button>`;
+    }).join('');
+}
+
+function updateHeader() {
+  const t = TOPICS.find(t => t.id === state.activeTopic);
+  document.getElementById('breadcrumb').innerHTML = t ? `<strong>${t.num}</strong> · ${t.title}` : 'Pick a topic to start';
+  document.getElementById('prog-label').textContent = `${state.completed.size} / ${TOPICS.length}`;
+  document.getElementById('prog-inner').style.width = (state.completed.size/TOPICS.length*100).toFixed(0)+'%';
+  document.getElementById('score').textContent = `⚡ ${totalPts()} pts`;
+}
+
+function codeBlock(code) {
+  const id = 'cb'+Math.random().toString(36).slice(2);
+  return `<div class="code-block">
+    <button class="copy-btn" onclick="copyCode(this)"  data-cb="${id}">copy</button>
+    <pre id="${id}"><code class="language-javascript">${esc(code)}</code></pre>
+  </div>`;
+}
+
+function renderSection(sec) {
+  return `<div class="sec">
+    <div class="sec-head">${sec.heading}</div>
+    <div class="sec-text">${sec.text}</div>
+    ${sec.javaNote?`<div class="java-note"><strong>☕ JAVA</strong> ${sec.javaNote}</div>`:''}
+    ${sec.gotcha?`<div class="gotcha"><strong>⚠ GOTCHA</strong> ${sec.gotcha}</div>`:''}
+    ${codeBlock(sec.code)}
+  </div>`;
+}
+
+function renderExercise(ex, topicId) {
+  return `<div class="ex-card" id="ecard-${ex.id}">
+    <div class="ex-card-top">
+      <span class="ex-badge">exercise</span>
+      <div><div class="ex-title">${ex.title}</div><div class="ex-desc">${ex.desc}</div></div>
+    </div>
+    <div>
+      <div class="ed-tabs">
+        <div class="ed-tab active">solution.js</div>
+        <div class="ed-test-count">${ex.tests.length} tests · Ctrl+Enter to run</div>
+      </div>
+      <textarea id="ed-${ex.id}">${ex.starter}</textarea>
+    </div>
+    <div id="hint-${ex.id}" class="hint-box">💡 ${ex.hint}</div>
+    <div class="ex-actions">
+      <button class="run-btn" id="run-${ex.id}" onclick="runEx('${topicId}','${ex.id}')">▶ Run Tests</button>
+      <button class="hint-btn" onclick="toggleHint('${ex.id}')">hint</button>
+      <button class="reset-btn" onclick="resetEx('${ex.id}')">reset</button>
+    </div>
+    <div id="res-${ex.id}" style="display:none;"></div>
+  </div>`;
+}
+
+function loadTopic(topicId) {
+  state.activeTopic = topicId;
+  // Destroy old editors
+  Object.values(state.editors).forEach(cm => cm.toTextArea && cm.toTextArea());
+  state.editors = {};
+
+  const topic = TOPICS.find(t => t.id === topicId);
+  const idx = TOPICS.findIndex(t => t.id === topicId);
+  const prev = TOPICS[idx-1], next = TOPICS[idx+1];
+
+  document.getElementById('main').innerHTML = `
+    <div class="topic-tag">${topic.tag}</div>
+    <div class="topic-title">${topic.num} — ${topic.title}</div>
+    <div class="topic-desc">${topic.desc}</div>
+    ${topic.sections.map(renderSection).join('')}
+    <div class="divider"></div>
+    <div class="ex-header"><div class="ex-header-title">Exercises</div><div class="ex-count">${topic.exercises.length}</div></div>
+    ${topic.exercises.map(ex => renderExercise(ex, topicId)).join('')}
+    <div class="topic-nav">
+      ${prev?`<button class="tnav-btn" onclick="loadTopic('${prev.id}')"><small>← previous</small>${prev.title}</button>`:'<div></div>'}
+      ${next?`<button class="tnav-btn next" onclick="loadTopic('${next.id}')"><small>next →</small>${next.title}</button>`:'<div></div>'}
+    </div>`;
+
+  document.getElementById('main').scrollTop = 0;
+  window.scrollTo(0,0);
+
+  // Highlight all static code blocks
+  document.querySelectorAll('#main pre code').forEach(b => hljs.highlightElement(b));
+
+  // Init CodeMirror for each exercise
+  topic.exercises.forEach(ex => {
+    const ta = document.getElementById('ed-'+ex.id);
+    if (!ta) return;
+    const cm = CodeMirror.fromTextArea(ta, {
+      mode:'javascript', theme:'dracula',
+      lineNumbers:true, tabSize:2, indentWithTabs:false,
+      extraKeys:{'Ctrl-Enter':()=>runEx(topicId,ex.id),'Cmd-Enter':()=>runEx(topicId,ex.id)}
+    });
+    state.editors[ex.id] = cm;
+  });
+
+  renderSidebar();
+  updateHeader();
+}
+
+function loadLanding() {
+  state.activeTopic = null;
+  document.getElementById('main').innerHTML = `
+    <div style="padding-top:8px;">
+      <div class="land-title">JavaScript <span>Deep Dive</span></div>
+      <div class="land-sub">A complete syntax reference & exercise platform. Built for developers who already know how to code — you just need to know how JS does it.</div>
+      <div class="land-grid">
+        ${TOPICS.map(t=>`
+          <div class="land-card" onclick="loadTopic('${t.id}')">
+            <div class="land-card-num">${t.num} / ${t.tag}</div>
+            <div class="land-card-title">${t.title}</div>
+            <div class="land-card-desc">${t.desc.replace(/<[^>]+>/g,'').slice(0,90)}...</div>
+            <div class="land-card-ex">▶ ${t.exercises.length} exercise${t.exercises.length>1?'s':''}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  renderSidebar();
+  updateHeader();
+}
+
+// ── EXERCISE RUNNER ──────────────────────────────────────────────────────────
+async function runEx(topicId, exId) {
+  const topic = TOPICS.find(t=>t.id===topicId);
+  const ex = topic.exercises.find(e=>e.id===exId);
+  const cm = state.editors[exId];
+  const code = cm ? cm.getValue() : document.getElementById('ed-'+exId).value;
+
+  const btn = document.getElementById('run-'+exId);
+  btn.textContent = '⟳ Running...';
+  btn.style.opacity = '0.6';
+  await new Promise(r=>setTimeout(r,30));
+
+  // Capture console.log
+  const logs = [];
+  const origLog = console.log;
+  console.log = (...a) => logs.push(a.map(x=>typeof x==='object'?JSON.stringify(x,null,2):String(x)).join(' '));
+
+  let solution, compileErr = null, results = [];
+
+  try {
+    solution = new Function('"use strict";\n'+code+'\nreturn typeof solution!=="undefined"?solution:undefined;')();
+    if (solution === undefined) throw new Error('No variable named "solution" found. Make sure your function/class is named "solution".');
+  } catch(e) { compileErr = e.message; }
+
+  if (!compileErr) {
+    for (const test of ex.tests) {
+      try {
+        let r = test.fn(solution);
+        if (r && typeof r.then==='function') r = await r;
+        results.push({desc:test.desc, pass:Boolean(r)});
+      } catch(e) {
+        results.push({desc:test.desc, pass:false, err:e.message});
+      }
+    }
+  }
+
+  console.log = origLog;
+
+  // Score
+  if (!compileErr) {
+    const passed = results.filter(r=>r.pass).length;
+    const pts = Math.round(passed/results.length*10);
+    state.points[exId] = Math.max(state.points[exId]||0, pts);
+    save();
+    updateHeader();
+    // Mark topic done if all exercises pass perfectly
+    if (pts === 10) {
+      const allDone = topic.exercises.every(e=>(state.points[e.id]||0)>=10||(e.id===exId));
+      if (topic.exercises.every(e=>(state.points[e.id]||0)>=10)) {
+        state.completed.add(topicId);
+        save();
+        renderSidebar();
+        updateHeader();
+      }
+    }
+  }
+
+  showResults(exId, compileErr, results, logs, ex.tests.length);
+  btn.textContent = '▶ Run Tests';
+  btn.style.opacity = '1';
+}
+
+function showResults(exId, compileErr, results, logs, total) {
+  const el = document.getElementById('res-'+exId);
+  el.style.display = 'block';
+
+  if (compileErr) {
+    el.innerHTML = `<div class="results"><div class="err-box">❌ ${esc(compileErr)}</div></div>`;
+    return;
+  }
+
+  const passed = results.filter(r=>r.pass).length;
+  const allPass = passed === total;
+
+  if (allPass) document.getElementById('ecard-'+exId).classList.add('pass');
+  else document.getElementById('ecard-'+exId).classList.remove('pass');
+
+  let html = '<div class="results">' + results.map(r=>`
+    <div class="tr">
+      <span class="tr-icon">${r.pass?'✅':'❌'}</span>
+      <div><div class="tr-desc">${esc(r.desc)}</div>${r.err?`<div class="tr-err">${esc(r.err)}</div>`:''}</div>
+    </div>`).join('');
+
+  html += `<div class="summary ${allPass?'pass':'fail'}">${allPass?'🎉 All tests passed! +'+Math.round(10)+'pts':passed+' / '+total+' passing'}</div>`;
+
+  if (logs.length) {
+    html += `<div class="console-out"><div class="console-label">console.log</div>${logs.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function toggleHint(exId) { document.getElementById('hint-'+exId).classList.toggle('on'); }
+
+function resetEx(exId) {
+  const topic = TOPICS.find(t=>t.exercises.some(e=>e.id===exId));
+  const ex = topic?.exercises.find(e=>e.id===exId);
+  if (ex && state.editors[exId]) {
+    state.editors[exId].setValue(ex.starter);
+    document.getElementById('res-'+exId).style.display='none';
+    document.getElementById('ecard-'+exId).classList.remove('pass');
+  }
+}
+
+function copyCode(btn) {
+  const id = btn.getAttribute('data-cb');
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text);
+  btn.textContent = '✓ copied'; btn.classList.add('copied');
+  setTimeout(()=>{ btn.textContent='copy'; btn.classList.remove('copied'); }, 1500);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+hljs.configure({ignoreUnescapedHTML:true});
+loadLanding();
+</script>
+</body>
+</html>
