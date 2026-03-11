@@ -143,7 +143,7 @@ body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;font-
   <div id="hdr-brand"><div class="js-logo">JS</div><span>Deep Dive</span></div>
   <div id="hdr-center"><span id="breadcrumb">Pick a topic to start</span></div>
   <div id="hdr-right">
-    <span id="prog-label">0 / 8</span>
+    <span id="prog-label">0 / 20</span>
     <div id="prog-outer"><div id="prog-inner"></div></div>
     <div id="score">⚡ 0 pts</div>
   </div>
@@ -192,6 +192,46 @@ const CODE_BLOCKS = {
   "mod_2": "// Optional chaining\nconst url = config?.database?.primary?.host ?? \"localhost\";\n\n// Logical assignment\nconfig.timeout ??= 5000;  // assign if null/undefined\nconfig.debug   ||= false; // assign if falsy\nconfig.active  &&= true;  // assign if truthy\n\n// Numeric separators (readability)\nconst MILLION = 1_000_000;\nconst HEX     = 0xFF_EC_D8_12;\n\n// Object.hasOwn (ES2022, preferred over hasOwnProperty)\nObject.hasOwn(user, \"name\");\n\n// Array at() \u2014 negative indexing\narr.at(-1);  // last element\narr.at(-2);  // second-to-last\n\n// structuredClone \u2014 native deep copy\nconst deep = structuredClone({ nested: { arr: [1,2,3] } });\n\n// Error cause (ES2022)\ntry { fetchData(); }\ncatch (err) {\n  throw new Error(\"Failed to load\", { cause: err });\n}\n\n// Promise.allSettled \u2014 when you don't want all-or-nothing\nconst results = await Promise.allSettled([p1, p2, p3]);\nconst succeeded = results.filter(r => r.status === \"fulfilled\");\nconst failed    = results.filter(r => r.status === \"rejected\");",
   "mod_3": "const Ok  = value => ({ ok: true,  value });\nconst Err = error => ({ ok: false, error });\n\n// Wrap async operations\nasync function fetchUser(id) {\n  try {\n    const res = await fetch(`/api/users/${id}`);\n    if (!res.ok) return Err(`HTTP ${res.status}`);\n    return Ok(await res.json());\n  } catch (e) {\n    return Err(e.message);\n  }\n}\n\n// Clean consumption \u2014 no try/catch at the call site\nconst result = await fetchUser(1);\nif (!result.ok) {\n  console.error(\"Error:\", result.error);\n  return;\n}\nconst user = result.value;\n\n// Generic safe wrapper\nconst safe = async fn => {\n  try { return Ok(await fn()); }\n  catch (e) { return Err(e); }\n};\n\nconst { ok, value, error } = await safe(() => loadConfig());",
   "mod_4": "class QueryBuilder {\n  #table = '';\n  #conditions = [];\n  #columns = ['*'];\n  #limit = null;\n  #offset = 0;\n\n  from(table)     { this.#table = table; return this; }\n  select(...cols) { this.#columns = cols; return this; }\n  where(cond)     { this.#conditions.push(cond); return this; }\n  limit(n)        { this.#limit = n; return this; }\n  offset(n)       { this.#offset = n; return this; }\n\n  build() {\n    let sql = `SELECT ${this.#columns.join(\", \")} FROM ${this.#table}`;\n    if (this.#conditions.length)\n      sql += ` WHERE ${this.#conditions.join(\" AND \")}`;\n    if (this.#limit !== null) sql += ` LIMIT ${this.#limit}`;\n    if (this.#offset) sql += ` OFFSET ${this.#offset}`;\n    return sql;\n  }\n}\n\nconst query = new QueryBuilder()\n  .from(\"users\")\n  .select(\"id\", \"name\", \"email\")\n  .where(\"active = true\")\n  .where(\"age > 18\")\n  .limit(10)\n  .offset(20)\n  .build();\n// \"SELECT id, name, email FROM users WHERE active = true AND age > 18 LIMIT 10 OFFSET 20\" ",
+  "regex_1": "// Regex literals and constructor\nconst re1 = /hello/;              // literal\nconst re2 = new RegExp('hello');  // constructor\n\n// Flags\nconst reGlobal = /test/g;   // finds all matches\nconst reCase   = /test/i;   // case-insensitive\nconst reMulti  = /^test/m;  // multiline\n\n// Test if pattern matches\n/hello/.test('hello world');        // true\n/HELLO/i.test('hello');             // true",
+  "regex_2": "// Character classes\n/[abc]/.test('a');          // true\n/[a-z]/.test('m');         // true\n/[^a-z]/.test('3');        // true (negation)\n/\\d/.test('5');            // digit\n/\\w/.test('_');            // word char\n/\\s/.test(' ');            // whitespace\n\n// Quantifiers\n/a?b/.test('b');            // 0 or 1\n/a+b/.test('ab');           // 1+\n/a{2,4}b/.test('aaab');     // 2-4\n\n// Anchors\n/^hello/.test('hello world'); // start\n/world$/.test('hello world'); // end\n/\\bhello\\b/.test('say hello'); // word boundary\n\n// Groups\nconst m = 'John 30'.match(/(\\w+) (\\d+)/);\nm[1]; // 'John'   m[2]; // '30'",
+  "regex_3": "// String methods with regex\nconst str = 'The year 2024 and 2025';\n\nstr.match(/\\d+/);          // ['2024'] first only\nstr.match(/\\d+/g);         // ['2024', '2025'] all\n\n// matchAll for groups\nfor (const m of str.matchAll(/(\\d{4})/g)) {\n  m[0]; // full match  m[1]; // group\n}\n\nstr.replace(/\\d+/g, 'X'); // 'The year X and X'\nstr.search(/\\d+/);        // 9 (index)\n'a1b2'.split(/\\d/);       // ['a','b','']",
+  "regex_4": "// Lookahead and lookbehind\n'100kg 50g'.match(/\\d+(?=kg)/g);   // ['100'] (followed by kg)\n'100kg 50g'.match(/\\d+(?!kg)/g);   // ['50'] (NOT followed by kg)\n'$100'.match(/(?<=\\$)\\d+/);       // ['100'] (preceded by $)\n\n// Named groups\nconst re = /(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/;\nconst d = '2024-03-15'.match(re);\nd.groups.year;   // '2024'\nd.groups.month;  // '03'\nd.groups.day;    // '15'",
+  "dom_1": "// Selecting elements\ndocument.getElementById('btn');\ndocument.querySelector('.card');       // first match\ndocument.querySelectorAll('.item');    // all matches\n\n// closest() walks UP the tree\nli.closest('ul');           // parent <ul>\nli.closest('.container');   // ancestor\n\n// matches() checks if element matches selector\nel.matches('.active');      // true/false",
+  "dom_2": "// Creating elements\nconst div = document.createElement('div');\ndiv.textContent = 'Hello';     // safe\ndiv.innerHTML = '<b>HTML</b>'; // XSS risk\n\n// classList\ndiv.classList.add('active');\ndiv.classList.remove('active');\ndiv.classList.toggle('active');\ndiv.classList.contains('active');\n\n// data attributes\ndiv.dataset.userId = '42';  // data-user-id\n\n// Appending\nparent.append(div);   // last child\nparent.prepend(div);  // first child",
+  "dom_3": "// Traversing\nel.parentElement;\nel.children;                // child elements\nel.firstElementChild;\nel.nextElementSibling;\n\n// DocumentFragment for batch inserts\nconst frag = document.createDocumentFragment();\nfor (let i = 0; i < 100; i++) {\n  const li = document.createElement('li');\n  li.textContent = i;\n  frag.append(li);  // no reflow\n}\nul.append(frag);      // single reflow",
+  "events_1": "// addEventListener with options\nbutton.addEventListener('click', handler, {\n  once: true,     // fire once, auto-remove\n  capture: true,  // capture phase\n  passive: true   // won't preventDefault\n});\n\nbutton.removeEventListener('click', handler);\n\n// Event object\nconst handleClick = (e) => {\n  e.target;          // element that triggered\n  e.currentTarget;   // element with listener\n  e.preventDefault();\n  e.stopPropagation();\n};",
+  "events_2": "// Event bubbling: target -> parent -> ... -> document\n// Event delegation: one parent listener\nlist.addEventListener('click', (e) => {\n  if (e.target.tagName === 'LI') {\n    console.log('Clicked:', e.target.dataset.id);\n  }\n});\n// Works for current AND future <li> elements\n\n// stopPropagation prevents bubbling\nli.addEventListener('click', (e) => {\n  e.stopPropagation();\n});",
+  "events_3": "// CustomEvent\nconst event = new CustomEvent('my-event', {\n  detail: { message: 'hello', code: 42 },\n  bubbles: true,\n  cancelable: true,\n});\n\nel.dispatchEvent(event);\n\nel.addEventListener('my-event', (e) => {\n  console.log(e.detail); // { message, code }\n});",
+  "fetch_1": "// Basic fetch\nasync function loadUsers() {\n  const res = await fetch('/api/users');\n  res.status;     // 200, 404, 500\n  res.ok;         // true if 200-299\n  \n  if (!res.ok) throw new Error('HTTP ' + res.status);\n  return res.json(); // parse JSON body\n}\n\n// fetch does NOT reject on 404/500\n// Only rejects on NETWORK errors\n// Always check res.ok",
+  "fetch_2": "// POST request\nfetch('/api/users', {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': 'Bearer token',\n  },\n  body: JSON.stringify({ name: 'Ankit' }),\n});\n\n// Common wrappers\nconst get  = url => fetch(url).then(r => r.json());\nconst post = (url, data) => fetch(url, {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify(data),\n}).then(r => r.json());",
+  "fetch_3": "// AbortController for cancellation\nconst controller = new AbortController();\nsetTimeout(() => controller.abort(), 5000);\n\ntry {\n  const res = await fetch(url, { signal: controller.signal });\n} catch (err) {\n  if (err.name === 'AbortError') console.log('Cancelled');\n}\n\n// Timeout pattern\nconst withTimeout = (promise, ms) => Promise.race([\n  promise,\n  new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), ms))\n]);",
+  "fetch_4": "// API wrapper with interceptors\nclass APIClient {\n  #base; #interceptors = { request: [], response: [] };\n  constructor(base) { this.#base = base; }\n  async request(ep, opts = {}) {\n    let o = { headers: {}, ...opts };\n    for (const fn of this.#interceptors.request) o = await fn(o) || o;\n    const res = await fetch(this.#base + ep, o);\n    if (!res.ok) throw new Error('HTTP ' + res.status);\n    let data = await res.json();\n    for (const fn of this.#interceptors.response) data = await fn(data) || data;\n    return data;\n  }\n  get(ep) { return this.request(ep); }\n  post(ep, body) { return this.request(ep, {\n    method:'POST', headers:{'Content-Type':'application/json'},\n    body: JSON.stringify(body)\n  }); }\n}",
+  "json_1": "// JSON.parse with reviver\nconst data = JSON.parse(json, (key, value) => {\n  if (key === 'date') return new Date(value);\n  return value;\n});\n\n// JSON.stringify with replacer\nJSON.stringify(obj, (key, value) => {\n  if (key === 'password') return undefined;\n  return value;\n});\n\n// Whitelist keys\nJSON.stringify(obj, ['name', 'age']);\n\n// Pretty-print\nJSON.stringify(obj, null, 2);\n\n// Custom toJSON\nclass User {\n  toJSON() { return { name: this.name }; }\n}",
+  "json_2": "// Deep clone\nconst clone = structuredClone(original);\n\n// Deep equality\nfunction deepEqual(a, b) {\n  if (Object.is(a, b)) return true; // handles NaN\n  if (a == null || b == null) return false;\n  if (typeof a !== typeof b) return false;\n  if (a instanceof Date && b instanceof Date)\n    return a.getTime() === b.getTime();\n  if (Array.isArray(a) && Array.isArray(b)) {\n    if (a.length !== b.length) return false;\n    return a.every((v, i) => deepEqual(v, b[i]));\n  }\n  if (typeof a === 'object') {\n    const ka = Object.keys(a), kb = Object.keys(b);\n    if (ka.length !== kb.length) return false;\n    return ka.every(k => deepEqual(a[k], b[k]));\n  }\n  return false;\n}",
+  "json_3": "// Flatten nested object\nfunction flatten(obj, prefix = '') {\n  const result = {};\n  for (const [key, val] of Object.entries(obj)) {\n    const k = prefix ? prefix + '.' + key : key;\n    if (val && typeof val === 'object' && !Array.isArray(val))\n      Object.assign(result, flatten(val, k));\n    else result[k] = val;\n  }\n  return result;\n}\nflatten({ a: { b: 1, c: { d: 2 } } });\n// { 'a.b': 1, 'a.c.d': 2 }\n\n// Unflatten\nfunction unflatten(obj) {\n  const result = {};\n  for (const [key, val] of Object.entries(obj)) {\n    const keys = key.split('.');\n    let cur = result;\n    for (let i = 0; i < keys.length - 1; i++) {\n      cur[keys[i]] ??= {};\n      cur = cur[keys[i]];\n    }\n    cur[keys.at(-1)] = val;\n  }\n  return result;\n}",
+  "date_1": "// Creating dates\nnew Date();                    // now\nnew Date('2024-03-15');         // ISO string\nnew Date(2024, 2, 15);          // month is 0-indexed!\nDate.now();                    // ms since epoch\n\n// Getters\nconst d = new Date('2024-03-15T14:30:00Z');\nd.getFullYear();  // 2024\nd.getMonth();     // 2 (March = 2!)\nd.getDate();      // 15\nd.getDay();       // 5 (Friday, 0=Sun)\nd.getHours();     // 14\n\nd.toISOString();  // '2024-03-15T14:30:00.000Z'\nd.toLocaleString(); // locale-aware",
+  "date_2": "// Date arithmetic\nconst d1 = new Date('2024-03-15');\nconst d2 = new Date('2024-03-20');\nconst diffMs = d2 - d1;\nconst diffDays = diffMs / 86400000;  // 5\n\n// Add days\nconst addDays = (date, days) => {\n  const d = new Date(date);\n  d.setDate(d.getDate() + days);\n  return d;\n};\n\n// Intl.RelativeTimeFormat\nconst rtf = new Intl.RelativeTimeFormat('en');\nrtf.format(-2, 'day');   // '2 days ago'\nrtf.format(5, 'hour');   // 'in 5 hours'",
+  "date_3": "// Intl.DateTimeFormat\nnew Intl.DateTimeFormat('en-US', {\n  year: 'numeric', month: 'long',\n  day: 'numeric', weekday: 'long',\n}).format(new Date('2024-03-15'));\n// 'Friday, March 15, 2024'\n\n// Intl.NumberFormat for currency\nnew Intl.NumberFormat('en-US', {\n  style: 'currency', currency: 'USD',\n}).format(1234.5);  // '$1,234.50'\n\n// Compact notation\nnew Intl.NumberFormat('en-US', {\n  notation: 'compact'\n}).format(1000000); // '1M'",
+  "date_4": "// Date utilities\nconst DateUtils = {\n  addDays: (date, days) => {\n    const d = new Date(date);\n    d.setDate(d.getDate() + days);\n    return d;\n  },\n  daysBetween: (d1, d2) => {\n    return Math.floor(Math.abs(new Date(d2) - new Date(d1)) / 86400000);\n  },\n  isToday: (date) => {\n    return new Date(date).toDateString() === new Date().toDateString();\n  },\n};",
+  "web_1": "// localStorage\nlocalStorage.setItem('user', JSON.stringify({ name: 'A' }));\nJSON.parse(localStorage.getItem('user'));\nlocalStorage.removeItem('user');\nlocalStorage.clear();\n\n// sessionStorage: same API, clears on tab close\n\n// Storage event (fires in OTHER tabs)\nwindow.addEventListener('storage', (e) => {\n  e.key; e.oldValue; e.newValue;\n});",
+  "web_2": "// URL & URLSearchParams\nconst url = new URL('https://api.com/users?page=1');\nurl.hostname;   // 'api.com'\nurl.pathname;   // '/users'\nurl.searchParams.get('page'); // '1'\n\nurl.searchParams.set('sort', 'name');\nurl.toString();\n// 'https://api.com/users?page=1&sort=name'\n\nconst p = new URLSearchParams('a=1&b=2');\np.get('a');       // '1'\np.has('b');       // true\n[...p.entries()]; // [['a','1'],['b','2']]",
+  "web_3": "// IntersectionObserver (lazy loading)\nconst obs = new IntersectionObserver(entries => {\n  entries.forEach(entry => {\n    if (entry.isIntersecting) {\n      entry.target.src = entry.target.dataset.src;\n      obs.unobserve(entry.target);\n    }\n  });\n}, { threshold: 0.1 });\n\n// ResizeObserver\nnew ResizeObserver(entries => {\n  const { width, height } = entries[0].contentRect;\n}).observe(element);\n\n// MutationObserver\nnew MutationObserver(mutations => {\n  // DOM changed\n}).observe(el, { childList: true, subtree: true });\n\n// Always .disconnect() to prevent leaks",
+  "iter_1": "// Iterator protocol\nconst range = {\n  from: 1, to: 5,\n  [Symbol.iterator]() {\n    let current = this.from;\n    const to = this.to;\n    return {\n      next() {\n        return current <= to\n          ? { value: current++, done: false }\n          : { done: true };\n      }\n    };\n  }\n};\n[...range]; // [1, 2, 3, 4, 5]\nfor (const n of range) console.log(n);\n\n// Built-in iterables: String, Array, Map, Set\nfor (const ch of 'hello') console.log(ch);",
+  "iter_2": "// Generator function*\nfunction* countdown(n) {\n  while (n > 0) yield n--;\n}\nconst gen = countdown(3);\ngen.next(); // { value: 3, done: false }\ngen.next(); // { value: 2, done: false }\n\n// Infinite lazy sequence\nfunction* naturals() {\n  let n = 1;\n  while (true) yield n++;\n}\n\nfunction take(n, gen) {\n  const result = [];\n  for (const val of gen) {\n    result.push(val);\n    if (result.length >= n) break;\n  }\n  return result;\n}\ntake(5, naturals()); // [1, 2, 3, 4, 5]",
+  "iter_3": "// Lazy map/filter/take as generators\nfunction* lazyMap(iter, fn) {\n  for (const item of iter) yield fn(item);\n}\nfunction* lazyFilter(iter, pred) {\n  for (const item of iter) if (pred(item)) yield item;\n}\nfunction* lazyTake(iter, n) {\n  let i = 0;\n  for (const item of iter) {\n    if (i++ >= n) return;\n    yield item;\n  }\n}\n\n// Compose: no intermediate arrays!\nfunction* naturals() { let n=1; while(true) yield n++; }\nconst result = lazyTake(\n  lazyMap(lazyFilter(naturals(), n => n%2===0), n => n*n),\n  5\n);\n[...result]; // [4, 16, 36, 64, 100]",
+  "weak_1": "// WeakMap for private data\nconst priv = new WeakMap();\nclass User {\n  constructor(name) { priv.set(this, { name }); }\n  getName() { return priv.get(this).name; }\n}\nconst u = new User('Ankit');\nu.getName();  // 'Ankit'\nu.name;       // undefined (private!)\n// When u is GC'd, WeakMap entry auto-cleans\n\n// WeakSet: track processed objects\nconst processed = new WeakSet();\nfunction processOnce(obj) {\n  if (processed.has(obj)) return;\n  processed.add(obj);\n}",
+  "weak_2": "// WeakRef\nlet big = { data: new Array(1000000) };\nconst ref = new WeakRef(big);\nref.deref(); // object or undefined\n\n// FinalizationRegistry\nconst registry = new FinalizationRegistry(id => {\n  console.log('Cleaned up:', id);\n});\nregistry.register(obj, 'my-id');",
+  "weak_3": "// Memory leak patterns\n\n// 1. Closures holding large objects\nfunction leak() {\n  const huge = new Array(1000000);\n  return () => huge.length; // keeps huge alive!\n}\n\n// 2. Forgotten timers\nconst id = setInterval(() => {}, 1000);\n// Fix: clearInterval(id)\n\n// 3. Event listeners\nconst ctrl = new AbortController();\nel.addEventListener('click', fn, { signal: ctrl.signal });\n// Fix: ctrl.abort() removes all listeners\n\n// 4. Detached DOM nodes\nconst el2 = document.getElementById('box');\nconst cache = { element: el2 };\nel2.remove(); // still in memory via cache!\n// Fix: cache.element = null;",
+  "recurse_1": "// Recursion: base case + recursive case\nfunction factorial(n) {\n  if (n <= 1) return 1;         // base\n  return n * factorial(n - 1);  // recurse\n}\n\n// Deep flatten\nfunction flatten(arr) {\n  const result = [];\n  for (const item of arr) {\n    if (Array.isArray(item)) result.push(...flatten(item));\n    else result.push(item);\n  }\n  return result;\n}\nflatten([1, [2, [3, [4]]]]); // [1, 2, 3, 4]",
+  "recurse_2": "// Tree: { value, children: [] }\nconst tree = {\n  value: 1, children: [\n    { value: 2, children: [\n      { value: 4, children: [] },\n      { value: 5, children: [] }\n    ]},\n    { value: 3, children: [] }\n  ]\n};\n\n// DFS pre-order\nfunction dfs(node, visit) {\n  visit(node.value);\n  node.children.forEach(c => dfs(c, visit));\n}\ndfs(tree, v => console.log(v)); // 1,2,4,5,3\n\n// BFS with queue\nfunction bfs(root, visit) {\n  const q = [root];\n  while (q.length) {\n    const node = q.shift();\n    visit(node.value);\n    q.push(...node.children);\n  }\n}\nbfs(tree, v => console.log(v)); // 1,2,3,4,5",
+  "recurse_3": "// Tree operations\nfunction mapTree(t, fn) {\n  return {\n    value: fn(t.value),\n    children: t.children.map(c => mapTree(c, fn)),\n  };\n}\n\nfunction findTree(t, pred) {\n  if (pred(t.value)) return t;\n  for (const c of t.children) {\n    const found = findTree(c, pred);\n    if (found) return found;\n  }\n  return null;\n}\n\nfunction treeDepth(t) {\n  if (!t.children.length) return 1;\n  return 1 + Math.max(...t.children.map(treeDepth));\n}",
+  "design_1": "// Singleton via IIFE\nconst AppState = (() => {\n  let state = { count: 0 };\n  return {\n    getState: () => ({ ...state }),\n    increment: () => { state.count++; },\n    reset: () => { state.count = 0; },\n  };\n})();\nAppState.increment();\nAppState.getState().count; // 1\n\n// ES modules are singletons by default\n// config.js: export const config = { debug: false };",
+  "design_2": "// Factory\nfunction createUser(type, data) {\n  switch (type) {\n    case 'admin':  return { ...data, role: 'admin', perms: ['read','write','delete'] };\n    case 'editor': return { ...data, role: 'editor', perms: ['read','write'] };\n    default:       return { ...data, role: 'viewer', perms: ['read'] };\n  }\n}\n\n// Observer (React's foundation)\nfunction createStore(initial) {\n  let state = initial;\n  const subs = new Set();\n  return {\n    getState: () => state,\n    setState: (up) => {\n      state = typeof up === 'function' ? up(state) : up;\n      subs.forEach(fn => fn(state));\n    },\n    subscribe: fn => { subs.add(fn); return () => subs.delete(fn); },\n  };\n}",
+  "design_3": "// Strategy pattern\nconst strategies = {\n  bubble: arr => { /* ... */ },\n  quick:  arr => { /* ... */ },\n};\nfunction sort(arr, algo = 'quick') {\n  return strategies[algo]([...arr]);\n}\n\n// Command pattern (undo/redo)\nclass History {\n  #cmds = []; #ptr = -1;\n  execute(cmd) {\n    cmd.execute();\n    this.#cmds = this.#cmds.slice(0, this.#ptr + 1);\n    this.#cmds.push(cmd); this.#ptr++;\n  }\n  undo() { if (this.#ptr >= 0) this.#cmds[this.#ptr--].undo(); }\n  redo() { if (this.#ptr < this.#cmds.length-1) this.#cmds[++this.#ptr].execute(); }\n}",
+  "design_4": "// State machine\nfunction createMachine(config) {\n  let state = config.initial;\n  const listeners = [];\n  return {\n    getState: () => state,\n    send: (event) => {\n      const next = config.states[state]?.on?.[event];\n      if (next) {\n        state = next;\n        listeners.forEach(fn => fn(state));\n      }\n    },\n    subscribe: fn => {\n      listeners.push(fn);\n      return () => listeners.splice(listeners.indexOf(fn), 1);\n    },\n  };\n}\nconst light = createMachine({\n  initial: 'red',\n  states: {\n    red:    { on: { NEXT: 'yellow' } },\n    yellow: { on: { NEXT: 'green' } },\n    green:  { on: { NEXT: 'red' } },\n  },\n});",
+  "interview_1": "// Implement Promise.all\nfunction promiseAll(promises) {\n  return new Promise((resolve, reject) => {\n    const results = [];\n    let resolved = 0;\n    if (!promises.length) return resolve([]);\n    promises.forEach((p, i) => {\n      Promise.resolve(p)\n        .then(val => {\n          results[i] = val;\n          if (++resolved === promises.length) resolve(results);\n        })\n        .catch(reject);\n    });\n  });\n}\n\n// Implement bind\nFunction.prototype.myBind = function(ctx, ...bound) {\n  const fn = this;\n  return function(...args) {\n    return fn.apply(ctx, [...bound, ...args]);\n  };\n};",
+  "interview_2": "// Reducer pattern (React's useReducer)\nfunction createReducer(reducer, init) {\n  let state = init;\n  const subs = new Set();\n  return {\n    getState: () => state,\n    dispatch: action => {\n      state = reducer(state, action);\n      subs.forEach(fn => fn(state));\n    },\n    subscribe: fn => { subs.add(fn); return () => subs.delete(fn); },\n  };\n}\n\nconst store = createReducer((state, action) => {\n  switch (action.type) {\n    case 'INC': return { ...state, count: state.count + 1 };\n    default: return state;\n  }\n}, { count: 0 });\nstore.dispatch({ type: 'INC' });\nstore.getState().count; // 1",
+  "interview_3": "// Curry\nfunction curry(fn) {\n  return function curried(...args) {\n    if (args.length >= fn.length) return fn(...args);\n    return (...next) => curried(...args, ...next);\n  };\n}\ncurry((a,b,c) => a+b+c)(1)(2)(3); // 6\n\n// LRU Cache\nfunction createLRU(cap) {\n  const cache = new Map();\n  return {\n    get(key) {\n      if (!cache.has(key)) return -1;\n      const val = cache.get(key);\n      cache.delete(key);\n      cache.set(key, val);\n      return val;\n    },\n    put(key, val) {\n      cache.delete(key);\n      cache.set(key, val);\n      if (cache.size > cap)\n        cache.delete(cache.keys().next().value);\n    },\n  };\n}"
 };
 
 // ── TOPICS ──────────────────────────────────────────────────────────────────
@@ -462,6 +502,364 @@ const TOPICS = [
         {desc:'subscribe gets (newVal, oldVal)', fn:s=>{const o=s(10);let n,old;o.subscribe((nv,ov)=>{n=nv;old=ov;});o.set(20);return n===20&&old===10;}},
         {desc:'computed() derives value', fn:s=>{const n=s(5);const d=n.computed(v=>v*2);return d.get()===10;}},
         {desc:'computed() auto-updates', fn:s=>{const n=s(5);const d=n.computed(v=>v*2);n.set(10);return d.get()===20;}},
+      ]},
+  ]
+},
+{
+  id:'regex', num:'09', title:'Regular Expressions', tag:'Pattern Matching',
+  desc:'Regular expressions are patterns for matching and manipulating text. JS regexes support lookahead/lookbehind, named groups, and Unicode — all essential for real-world text processing.',
+  sections:[
+    { heading:'Creating Regex & Flags', text:'Regex can be created as literals <code>/pattern/flags</code> or via the <code>RegExp</code> constructor. Flags control matching: <code>g</code> (global), <code>i</code> (case-insensitive), <code>m</code> (multiline), <code>s</code> (dotAll), <code>u</code> (unicode).', code:C.regex_1 },
+    { heading:'Pattern Syntax', text:'Character classes <code>[abc]</code>, quantifiers <code>+*?{}</code>, anchors <code>^$\\b</code>, and groups <code>()</code> are the building blocks. Use <code>\\d</code>, <code>\\w</code>, <code>\\s</code> as shortcuts for digits, word chars, and whitespace.', code:C.regex_2 },
+    { heading:'String Methods with Regex', text:'<code>match()</code> returns matches, <code>matchAll()</code> for capturing groups, <code>replace()</code>/<code>replaceAll()</code> for substitution, <code>search()</code> for index, <code>split()</code> to divide strings.', code:C.regex_3 },
+    { heading:'Named Groups & Lookahead', text:'Named groups <code>(?&lt;name&gt;...)</code> make captures readable. Lookahead <code>(?=...)</code> and lookbehind <code>(?&lt;=...)</code> match conditionally without consuming text.', code:C.regex_4 },
+  ],
+  exercises:[
+    { id:'ex-r1', title:'Email Validator', desc:'Write <code>solution(str)</code> returning <code>true</code> if <code>str</code> matches a basic email: alphanumeric/dots/underscores/hyphens, @, domain with dots, 2-4 letter TLD.',
+      starter:'function solution(str) {\n  // Match basic email pattern\n  // user@domain.com\n}',
+      hint:'Pattern: /^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)*\\.[a-zA-Z]{2,4}$/ anchored with ^ and $. Use test().',
+      tests:[
+        {desc:'solution("a@b.co") === true', fn:s=>s('a@b.co')===true},
+        {desc:'solution("user@domain.com") === true', fn:s=>s('user@domain.com')===true},
+        {desc:'solution("user.name@sub-domain.co.uk") === true', fn:s=>s('user.name@sub-domain.co.uk')===true},
+        {desc:'solution("invalid@") === false', fn:s=>s('invalid@')===false},
+        {desc:'solution("no-at-sign.com") === false', fn:s=>s('no-at-sign.com')===false},
+        {desc:'solution("user@domain") === false', fn:s=>s('user@domain')===false},
+      ]},
+    { id:'ex-r2', title:'Extract Numbers', desc:'Write <code>solution(str)</code> returning an array of all numbers found as numbers. Match integers and decimals like 123, -45, 3.14, -2.5.',
+      starter:'function solution(str) {\n  // Extract all numbers: integers and decimals\n  // Return array of numbers (not strings)\n}',
+      hint:'Use matchAll() with /-?\\d+(?:\\.\\d+)?/g. Convert matches to numbers with Number().',
+      tests:[
+        {desc:'solution("Price: 19.99") → [19.99]', fn:s=>JSON.stringify(s("Price: 19.99"))==='[19.99]'},
+        {desc:'solution("1 2 3") → [1,2,3]', fn:s=>JSON.stringify(s("1 2 3"))==='[1,2,3]'},
+        {desc:'solution("-5 and 3.14") → [-5, 3.14]', fn:s=>JSON.stringify(s("-5 and 3.14"))==='[-5,3.14]'},
+        {desc:'solution("no numbers") → []', fn:s=>JSON.stringify(s("no numbers"))==='[]'},
+      ]},
+  ]
+},
+{
+  id:'dom', num:'10', title:'DOM Manipulation', tag:'Browser / DOM',
+  desc:'The DOM is the browser\'s object model of the HTML document. Selecting, creating, modifying, and traversing DOM elements is foundational — and understanding it makes React click.',
+  sections:[
+    { heading:'Selecting Elements', text:'Use <code>querySelector()</code> and <code>querySelectorAll()</code> for any CSS selector. <code>closest()</code> walks up the tree. <code>matches()</code> checks if element matches a selector.', javaNote:'Similar to Jsoup in Java — but the DOM API works on live documents in the browser, not parsed HTML strings.', code:C.dom_1 },
+    { heading:'Creating & Modifying Elements', text:'Create elements with <code>createElement()</code>, set content with <code>textContent</code> (safe) or <code>innerHTML</code> (fast but XSS risk). Use <code>classList</code> for styling and <code>dataset</code> for data attributes.', code:C.dom_2 },
+    { heading:'Traversing & Performance', text:'Walk up/down with <code>parentElement</code>, <code>children</code>, <code>nextElementSibling</code>. Use <code>DocumentFragment</code> for batch insertions without reflows.', code:C.dom_3 },
+  ],
+  exercises:[
+    { id:'ex-d1', title:'Virtual DOM Builder', desc:'Implement <code>solution(tag, props, ...children)</code> returning <code>{tag, props, children}</code> — a simplified React.createElement. Props can be null. Children can be strings or nested element objects.',
+      starter:'function solution(tag, props, ...children) {\n  // Return { tag, props, children }\n}',
+      hint:'Return an object literal. Spread children into the array. Handle null props.',
+      tests:[
+        {desc:'basic element', fn:s=>{const r=s('div',null);return r.tag==='div'&&r.props===null;}},
+        {desc:'with props', fn:s=>{const r=s('div',{id:'box'});return r.props.id==='box';}},
+        {desc:'with text children', fn:s=>{const r=s('p',null,'hello');return r.children[0]==='hello';}},
+        {desc:'nested elements', fn:s=>{const r=s('div',null,s('span',null,'child'));return r.children[0].tag==='span'&&r.children[0].children[0]==='child';}},
+      ]},
+    { id:'ex-d2', title:'CSS Selector Filter', desc:'Implement <code>solution(elements, selector)</code> to filter an array of <code>{tag, classes:[], id}</code> objects by a CSS selector. Support <code>.class</code>, <code>#id</code>, <code>tag</code>, and combinations like <code>div.active#main</code>.',
+      starter:'function solution(elements, selector) {\n  // Filter elements matching CSS selector\n}',
+      hint:'Parse selector with regex to extract tag, classes, id. Filter elements matching ALL parts.',
+      tests:[
+        {desc:'matches by tag', fn:s=>{const els=[{tag:'div',classes:[],id:null},{tag:'span',classes:[],id:null}];return s(els,'div').length===1;}},
+        {desc:'matches by class', fn:s=>{const els=[{tag:'div',classes:['active'],id:null},{tag:'div',classes:[],id:null}];return s(els,'.active').length===1;}},
+        {desc:'matches by id', fn:s=>{const els=[{tag:'div',classes:[],id:'main'},{tag:'div',classes:[],id:'other'}];return s(els,'#main').length===1;}},
+        {desc:'combined selector', fn:s=>{const els=[{tag:'div',classes:['active'],id:'main'},{tag:'div',classes:['active'],id:'other'}];return s(els,'div.active#main').length===1;}},
+      ]},
+  ]
+},
+{
+  id:'events', num:'11', title:'Events & Event Handling', tag:'Browser / Events',
+  desc:'Events are signals that something happened — clicks, input, scroll, custom app events. Understanding bubbling, delegation, and custom events is crucial for interactive apps and React.',
+  sections:[
+    { heading:'Event Listeners & Options', text:'Attach listeners with <code>addEventListener(type, fn, options)</code>. Options: <code>once</code> (auto-remove), <code>capture</code> (capture phase), <code>passive</code> (performance). Remove with exact same function reference.', code:C.events_1 },
+    { heading:'Bubbling, Capturing & Delegation', text:'Events bubble from target upward. Use <code>e.target</code> for the triggering element and <code>e.currentTarget</code> for the listener element. Event delegation: one parent listener handles all children.', gotcha:'<code>e.target</code> is the element clicked. <code>e.currentTarget</code> is the element the listener is on. They are often different with delegation.', code:C.events_2 },
+    { heading:'Custom Events', text:'Create events with <code>new CustomEvent(type, {detail, bubbles})</code> and fire with <code>element.dispatchEvent(event)</code>. Great for decoupled component communication.', code:C.events_3 },
+  ],
+  exercises:[
+    { id:'ex-e1', title:'PubSub Pattern', desc:'Implement <code>solution()</code> returning <code>{publish(topic, data), subscribe(topic, fn)}</code>. Subscribe returns an unsubscribe function.',
+      starter:'function solution() {\n  return {\n    publish(topic, data) { },\n    subscribe(topic, fn) {\n      // Return unsubscribe function\n    }\n  };\n}',
+      hint:'Use a Map of topic → Set of functions. subscribe adds to set, returns function that deletes from set.',
+      tests:[
+        {desc:'publishes to subscribers', fn:s=>{const ps=s();let r;ps.subscribe('msg',v=>r=v);ps.publish('msg','hello');return r==='hello';}},
+        {desc:'unsubscribe stops receiving', fn:s=>{const ps=s();let r=0;const un=ps.subscribe('inc',()=>r++);un();ps.publish('inc');return r===0;}},
+        {desc:'multiple topics isolated', fn:s=>{const ps=s();let a=0,b=0;ps.subscribe('a',()=>a++);ps.subscribe('b',()=>b++);ps.publish('a');return a===1&&b===0;}},
+        {desc:'multiple subscribers', fn:s=>{const ps=s();let r=0;ps.subscribe('x',()=>r++);ps.subscribe('x',()=>r++);ps.publish('x');return r===2;}},
+      ]},
+    { id:'ex-e2', title:'Event Emitter with Wildcard', desc:'Implement <code>solution()</code> as an EventEmitter with <code>on(event, fn)</code>, <code>emit(event, ...args)</code>, <code>off(event, fn)</code>. Bonus: <code>on("*", fn)</code> listens to ALL events.',
+      starter:'function solution() {\n  return {\n    on(event, fn) { },\n    off(event, fn) { },\n    emit(event, ...args) {\n      // Fire listeners + wildcard listeners\n    }\n  };\n}',
+      hint:'Store Map of event → Set. For wildcard, also check "*" listeners on every emit.',
+      tests:[
+        {desc:'on + emit', fn:s=>{const e=s();let r;e.on('x',v=>r=v);e.emit('x',42);return r===42;}},
+        {desc:'off removes', fn:s=>{const e=s();let r=0;const fn=()=>r++;e.on('x',fn);e.off('x',fn);e.emit('x');return r===0;}},
+        {desc:'wildcard * catches all', fn:s=>{const e=s();let r=0;e.on('*',()=>r++);e.emit('a');e.emit('b');return r===2;}},
+        {desc:'passes args', fn:s=>{const e=s();let res;e.on('x',(a,b)=>res=a+b);e.emit('x',3,4);return res===7;}},
+      ]},
+  ]
+},
+{
+  id:'fetch', num:'12', title:'Fetch API & HTTP', tag:'Networking',
+  desc:'Fetch is the modern API for HTTP requests. It returns Promises, supports cancellation with AbortController, and is the foundation for all data fetching in React apps.',
+  sections:[
+    { heading:'Fetch Basics', text:'<code>fetch(url)</code> returns a Promise resolving to a Response. Check <code>res.ok</code> (not just catch) to handle HTTP errors. Parse with <code>res.json()</code>, <code>res.text()</code>, or <code>res.blob()</code>.', gotcha:'fetch does NOT reject on 404/500 — only on network errors. Always check <code>res.ok</code> before parsing the body.', code:C.fetch_1 },
+    { heading:'Request Options', text:'Pass <code>{method, headers, body}</code> for POST/PUT. Always <code>JSON.stringify()</code> the body and set <code>Content-Type: application/json</code>.', code:C.fetch_2 },
+    { heading:'AbortController & Timeouts', text:'<code>AbortController</code> lets you cancel requests. Pass <code>{signal: controller.signal}</code> to fetch. Implement timeouts with <code>Promise.race()</code>.', code:C.fetch_3 },
+    { heading:'API Wrapper Pattern', text:'Wrap fetch in a class with request/response interceptors for auth headers, response transformation, and retry logic.', code:C.fetch_4 },
+  ],
+  exercises:[
+    { id:'ex-fh1', title:'API Client', desc:'Implement <code>solution(mockFetch)</code> returning <code>{get(url), post(url, data)}</code>. mockFetch is a function(url, opts) returning Promise<{ok, json()}>.',
+      starter:'function solution(mockFetch) {\n  return {\n    async get(url) { },\n    async post(url, data) { }\n  };\n}',
+      hint:'Call mockFetch with appropriate options. For post, set method, headers, and JSON.stringify body.',
+      tests:[
+        {desc:'GET works', fn:async s=>{const mock=()=>Promise.resolve({ok:true,json:()=>Promise.resolve({id:1})});const api=s(mock);return (await api.get('/api')).id===1;}},
+        {desc:'POST sends JSON body', fn:async s=>{let sent;const mock=(u,o)=>{sent=JSON.parse(o.body);return Promise.resolve({ok:true,json:()=>Promise.resolve({ok:1})});};const api=s(mock);await api.post('/api',{name:'x'});return sent.name==='x';}},
+      ]},
+    { id:'ex-fh2', title:'Request Queue', desc:'Implement <code>solution(concurrency)</code> returning <code>{add(asyncFn)}</code> that queues async functions with max <code>concurrency</code> running simultaneously. Returns promise for result.',
+      starter:'function solution(concurrency) {\n  return {\n    add(asyncFn) {\n      // Queue and return promise for result\n    }\n  };\n}',
+      hint:'Track running count. When < concurrency, run immediately. Otherwise queue. On completion, run next from queue.',
+      tests:[
+        {desc:'executes function', fn:async s=>{const q=s(1);return await q.add(()=>Promise.resolve(42))===42;}},
+        {desc:'respects concurrency limit', fn:async s=>{let max=0,current=0;const q=s(2);const tasks=Array.from({length:4},()=>q.add(async()=>{current++;max=Math.max(max,current);await new Promise(r=>setTimeout(r,20));current--;}));await Promise.all(tasks);return max<=2;}},
+      ]},
+  ]
+},
+{
+  id:'json', num:'13', title:'JSON & Data Handling', tag:'Data Processing',
+  desc:'JSON is the lingua franca of web APIs. Mastering parse/stringify with reviver/replacer, deep cloning, and data transformation patterns is essential.',
+  sections:[
+    { heading:'Parse & Stringify', text:'<code>JSON.parse(str, reviver)</code> parses with optional transformation. <code>JSON.stringify(obj, replacer, space)</code> serializes with optional filtering. Define <code>toJSON()</code> on classes to customize output.', code:C.json_1 },
+    { heading:'Deep Clone & Comparison', text:'Use <code>structuredClone()</code> for native deep cloning. Implement <code>deepEqual()</code> for comparing objects/arrays recursively — handles NaN, Date, and nested structures.', code:C.json_2 },
+    { heading:'Data Transformation', text:'Flatten nested objects to dot notation, unflatten back, pick/omit keys — these handle API responses and configuration objects in every codebase.', code:C.json_3 },
+  ],
+  exercises:[
+    { id:'ex-j1', title:'Deep Equal', desc:'Write <code>solution(a, b)</code> returning <code>true</code> if deeply equal. Handle objects, arrays, primitives, null, NaN (NaN should equal NaN), Date objects.',
+      starter:'function solution(a, b) {\n  // Return true if deeply equal\n}',
+      hint:'Use Object.is() for NaN. Check types first. Recursively compare object keys and array elements.',
+      tests:[
+        {desc:'primitives', fn:s=>s(42,42)===true&&s("x","x")===true},
+        {desc:'different primitives', fn:s=>s(42,"42")===false},
+        {desc:'NaN === NaN', fn:s=>s(NaN,NaN)===true},
+        {desc:'objects', fn:s=>s({a:1,b:2},{a:1,b:2})===true},
+        {desc:'nested objects', fn:s=>s({a:{b:1}},{a:{b:1}})===true},
+        {desc:'arrays', fn:s=>s([1,2,3],[1,2,3])===true},
+        {desc:'different lengths', fn:s=>s([1,2],[1,2,3])===false&&s({a:1},{a:1,b:2})===false},
+      ]},
+    { id:'ex-j2', title:'Flatten Object', desc:'Write <code>solution(obj, prefix)</code> flattening nested objects into dot-notation keys. <code>{a:{b:1}}</code> → <code>{"a.b":1}</code>. Arrays are not flattened.',
+      starter:'function solution(obj, prefix = "") {\n  // Flatten nested object to dot notation\n}',
+      hint:'Iterate entries. Build key as prefix ? prefix.key : key. Recurse for non-array objects.',
+      tests:[
+        {desc:'flat object unchanged', fn:s=>JSON.stringify(s({a:1,b:2}))==='{"a":1,"b":2}'},
+        {desc:'nested one level', fn:s=>JSON.stringify(s({a:{b:1}}))==='{"a.b":1}'},
+        {desc:'deeply nested', fn:s=>JSON.stringify(s({a:{b:{c:1}}}))==='{"a.b.c":1}'},
+        {desc:'mixed nesting', fn:s=>{const r=s({a:1,b:{c:2,d:{e:3}}});return r['a']===1&&r['b.c']===2&&r['b.d.e']===3;}},
+      ]},
+  ]
+},
+{
+  id:'date', num:'14', title:'Date, Intl & Formatting', tag:'Utilities',
+  desc:'Date handling and internationalization are easy to get wrong. Use the Intl API for locale-aware formatting instead of string manipulation.',
+  sections:[
+    { heading:'Date Object', text:'Create dates with constructors or ISO strings. Use getters for components. Remember: months are 0-indexed (Jan=0, Dec=11).', gotcha:'<code>new Date(2024, 2, 1)</code> is March 1st, not February 1st. Month 0-indexing trips up everyone.', code:C.date_1 },
+    { heading:'Date Arithmetic', text:'Add/subtract by mutating a copy with setDate(). Differences in ms — divide by 86400000 for days. Use <code>Intl.RelativeTimeFormat</code> for human-readable time ago.', code:C.date_2 },
+    { heading:'Intl APIs', text:'<code>Intl.DateTimeFormat</code> for locale-aware dates, <code>Intl.NumberFormat</code> for currency/percent/compact, <code>Intl.RelativeTimeFormat</code> for relative times.', code:C.date_3 },
+    { heading:'Formatting Utilities', text:'Build reusable utility functions for common date operations like addDays, daysBetween, and isToday.', code:C.date_4 },
+  ],
+  exercises:[
+    { id:'ex-dt1', title:'Time Ago', desc:'Write <code>solution(date)</code> returning human-readable relative time: "X seconds ago", "X minutes ago", "X hours ago", "X days ago", "X weeks ago".',
+      starter:'function solution(date) {\n  // Return time-ago string\n}',
+      hint:'Calculate ms diff from Date.now(). Divide by unit sizes. Return largest matching unit.',
+      tests:[
+        {desc:'seconds ago', fn:s=>{const d=new Date(Date.now()-30000);return s(d).includes('second');}},
+        {desc:'minutes ago', fn:s=>{const d=new Date(Date.now()-5*60000);return s(d).includes('5')&&s(d).includes('minute');}},
+        {desc:'hours ago', fn:s=>{const d=new Date(Date.now()-3*3600000);return s(d).includes('3')&&s(d).includes('hour');}},
+        {desc:'days ago', fn:s=>{const d=new Date(Date.now()-7*86400000);return s(d).includes('7')&&s(d).includes('day');}},
+      ]},
+    { id:'ex-dt2', title:'Format Currency', desc:'Write <code>solution(amount, currency, locale)</code> returning formatted currency string using <code>Intl.NumberFormat</code>.',
+      starter:'function solution(amount, currency, locale = "en-US") {\n  // Format as currency\n}',
+      hint:'Use new Intl.NumberFormat(locale, {style:"currency", currency}).format(amount).',
+      tests:[
+        {desc:'USD in en-US', fn:s=>s(1234.5,"USD","en-US")==='$1,234.50'},
+        {desc:'handles zero', fn:s=>s(0,"USD","en-US")==='$0.00'},
+        {desc:'handles large numbers', fn:s=>s(1000000,"USD","en-US").includes('1,000,000')},
+      ]},
+  ]
+},
+{
+  id:'webstorage', num:'15', title:'Web Storage & Browser APIs', tag:'Browser APIs',
+  desc:'localStorage, sessionStorage, URL manipulation, and Observer APIs — essential browser-side tools for building performant, data-aware web applications.',
+  sections:[
+    { heading:'localStorage & sessionStorage', text:'Key-value storage with <code>getItem</code>, <code>setItem</code>, <code>removeItem</code>. Always JSON-serialize objects. <code>localStorage</code> persists across sessions; <code>sessionStorage</code> clears on tab close. Listen for <code>storage</code> events for cross-tab sync.', code:C.web_1 },
+    { heading:'URL & URLSearchParams', text:'The <code>URL</code> constructor parses URLs. <code>URLSearchParams</code> reads/modifies query strings with <code>get()</code>, <code>set()</code>, <code>append()</code>, and <code>has()</code>.', code:C.web_2 },
+    { heading:'Intersection, Resize & Mutation Observers', text:'<code>IntersectionObserver</code> detects viewport visibility (lazy loading). <code>ResizeObserver</code> tracks element size changes. <code>MutationObserver</code> watches DOM mutations. All require <code>.disconnect()</code> cleanup.', gotcha:'Always disconnect observers to prevent memory leaks. Use AbortController signal pattern for event listeners.', code:C.web_3 },
+  ],
+  exercises:[
+    { id:'ex-ws1', title:'URL Builder', desc:'Implement <code>solution(base)</code> returning a fluent API with <code>.path(p)</code>, <code>.param(key,val)</code>, <code>.hash(h)</code>, <code>.toString()</code>.',
+      starter:'function solution(base) {\n  // Return fluent API: path, param, hash, toString\n}',
+      hint:'Store parts internally. Each method updates state and returns this (except toString). Assemble URL in toString.',
+      tests:[
+        {desc:'base + path', fn:s=>s('https://api.com').path('/users').toString()==='https://api.com/users'},
+        {desc:'with params', fn:s=>{const u=s('https://api.com').path('/search').param('q','js').toString();return u.includes('q=js');}},
+        {desc:'with hash', fn:s=>{const u=s('https://api.com').path('/docs').hash('intro').toString();return u.includes('#intro');}},
+        {desc:'chainable', fn:s=>{const b=s('https://x.com');return typeof b.path('/a').param('k','v').toString()==='string';}},
+      ]},
+    { id:'ex-ws2', title:'Storage Wrapper', desc:'Implement <code>solution(prefix)</code> returning <code>{get(key), set(key,val), remove(key), keys()}</code>. Auto-serialize with JSON. Prefix all keys. Use an internal object as mock storage.',
+      starter:'function solution(prefix) {\n  const store = {};  // mock storage\n  return {\n    get(key) { },\n    set(key, val) { },\n    remove(key) { },\n    keys() { }\n  };\n}',
+      hint:'Use prefix + ":" + key. JSON.stringify for set, JSON.parse for get. keys() returns all keys without prefix.',
+      tests:[
+        {desc:'set and get', fn:s=>{const st=s('app');st.set('user',{name:'A'});return st.get('user').name==='A';}},
+        {desc:'get missing returns null', fn:s=>{const st=s('app');return st.get('missing')===null;}},
+        {desc:'remove works', fn:s=>{const st=s('app');st.set('x',1);st.remove('x');return st.get('x')===null;}},
+        {desc:'keys returns all keys', fn:s=>{const st=s('app');st.set('a',1);st.set('b',2);const k=st.keys();return k.includes('a')&&k.includes('b')&&k.length===2;}},
+      ]},
+  ]
+},
+{
+  id:'iterators', num:'16', title:'Iterators & Generators Deep Dive', tag:'Advanced',
+  desc:'The iterator protocol, generator functions, and lazy evaluation patterns enable memory-efficient processing of infinite or large data streams.',
+  sections:[
+    { heading:'Iterator Protocol', text:'Any object with <code>[Symbol.iterator]()</code> returning <code>{next()}</code> is iterable. <code>next()</code> returns <code>{value, done}</code>. Works with <code>for...of</code>, spread, and destructuring.', javaNote:'JS iterators are similar to Java Iterators but more integrated into the language. for...of is like Java\'s enhanced for loop.', code:C.iter_1 },
+    { heading:'Generator Functions', text:'<code>function*</code> creates generators. Each <code>yield</code> pauses execution and returns a value. Generators are lazy — computation happens only on <code>.next()</code> calls. Use <code>yield*</code> to delegate to another iterable.', code:C.iter_2 },
+    { heading:'Lazy Evaluation Patterns', text:'Create lazy <code>map</code>, <code>filter</code>, and <code>take</code> as generators. Compose transformations without materializing intermediate arrays — scales to infinite sequences.', code:C.iter_3 },
+  ],
+  exercises:[
+    { id:'ex-it1', title:'Lazy Range', desc:'Implement <code>solution(start, end, step)</code> returning an iterable that lazily yields values from start to end (exclusive). Must be re-iterable (can spread multiple times).',
+      starter:'function solution(start, end, step = 1) {\n  // Return an iterable object\n}',
+      hint:'Return an object with [Symbol.iterator] that creates a fresh iterator each time.',
+      tests:[
+        {desc:'basic range', fn:s=>JSON.stringify([...s(1,5)])==='[1,2,3,4]'},
+        {desc:'custom step', fn:s=>JSON.stringify([...s(0,10,2)])==='[0,2,4,6,8]'},
+        {desc:'negative step', fn:s=>JSON.stringify([...s(5,0,-1)])==='[5,4,3,2,1]'},
+        {desc:'re-iterable', fn:s=>{const r=s(1,4);return JSON.stringify([...r])===JSON.stringify([...r]);}},
+      ]},
+    { id:'ex-it2', title:'Infinite Fibonacci', desc:'Implement <code>solution()</code> as a generator yielding Fibonacci numbers infinitely: 0, 1, 1, 2, 3, 5, 8, 13...',
+      starter:'function* solution() {\n  // Yield fibonacci numbers forever\n}',
+      hint:'Maintain two vars (a=0, b=1). yield a, then [a, b] = [b, a+b].',
+      tests:[
+        {desc:'first 8 values correct', fn:s=>{const g=s();const v=[];for(let i=0;i<8;i++)v.push(g.next().value);return JSON.stringify(v)==='[0,1,1,2,3,5,8,13]';}},
+        {desc:'continues infinitely', fn:s=>{const g=s();let last;for(let i=0;i<100;i++)last=g.next().value;return typeof last==='number'&&last>0;}},
+        {desc:'never done', fn:s=>{const g=s();for(let i=0;i<50;i++)if(g.next().done)return false;return true;}},
+      ]},
+  ]
+},
+{
+  id:'weakmap', num:'17', title:'WeakMap, WeakRef & Memory', tag:'Memory Management',
+  desc:'Weak references, memory-efficient caching, private data patterns, and avoiding memory leaks in long-running applications.',
+  sections:[
+    { heading:'WeakMap & WeakSet', text:'<code>WeakMap</code> holds object keys weakly — if no other references exist, the entry is garbage collected. Use for private data, DOM metadata, and auto-cleaning caches. <code>WeakSet</code> tracks object identity. Neither is iterable.', javaNote:'Similar to Java\'s WeakHashMap — entries auto-clean when keys are garbage collected.', code:C.weak_1 },
+    { heading:'WeakRef & FinalizationRegistry', text:'<code>WeakRef</code> references an object without preventing GC. <code>.deref()</code> returns the object or undefined. <code>FinalizationRegistry</code> runs cleanup callbacks when objects are collected.', gotcha:'GC timing is unpredictable. Never rely on FinalizationRegistry for critical logic.', code:C.weak_2 },
+    { heading:'Memory Leak Patterns', text:'Common leaks: closures holding large objects, forgotten timers, detached DOM nodes, event listeners not removed. Always clean up with <code>clearInterval()</code>, <code>observer.disconnect()</code>, and <code>AbortController</code>.', code:C.weak_3 },
+  ],
+  exercises:[
+    { id:'ex-wm1', title:'Object Pool', desc:'Implement <code>solution(factory, reset, maxSize)</code> returning <code>{acquire(), release(obj)}</code>. Reuse released objects instead of creating new ones. reset(obj) is called before reuse.',
+      starter:'function solution(factory, reset, maxSize) {\n  // Return { acquire, release }\n}',
+      hint:'Maintain available array. acquire() pops or calls factory(). release() resets and pushes if under maxSize.',
+      tests:[
+        {desc:'reuses released objects', fn:s=>{let c=0;const p=s(()=>({id:++c}),()=>{},10);const o=p.acquire();p.release(o);const o2=p.acquire();return o===o2&&c===1;}},
+        {desc:'calls reset on release', fn:s=>{let resets=0;const p=s(()=>({}),()=>resets++,10);const o=p.acquire();p.release(o);return resets===1;}},
+        {desc:'creates new when empty', fn:s=>{let c=0;const p=s(()=>({id:++c}),()=>{},10);p.acquire();p.acquire();return c===2;}},
+        {desc:'respects maxSize', fn:s=>{let c=0;const p=s(()=>({id:++c}),()=>{},1);const a=p.acquire();const b=p.acquire();p.release(a);p.release(b);const o=p.acquire();p.acquire();return c===4;}},
+      ]},
+    { id:'ex-wm2', title:'Memoize with WeakMap', desc:'Implement <code>solution(fn)</code> that memoizes a single-arg function where the argument is always an object. Use WeakMap so cached entries auto-clean when keys are GC\'d.',
+      starter:'function solution(fn) {\n  // Memoize fn using WeakMap (object args only)\n}',
+      hint:'Create a WeakMap. Check if key exists, if so return cached. Otherwise compute, store, and return.',
+      tests:[
+        {desc:'returns correct result', fn:s=>{const f=s(o=>o.x*2);return f({x:5})===10;}},
+        {desc:'caches results', fn:s=>{let calls=0;const f=s(o=>{calls++;return o.x;});const obj={x:1};f(obj);f(obj);return calls===1;}},
+        {desc:'different objects computed separately', fn:s=>{let calls=0;const f=s(o=>{calls++;return o.x;});f({x:1});f({x:2});return calls===2;}},
+      ]},
+  ]
+},
+{
+  id:'recursion', num:'18', title:'Recursion & Data Structures', tag:'Algorithms',
+  desc:'Recursive thinking, tree traversal, and common recursive patterns for solving problems on nested data structures — a must for interviews.',
+  sections:[
+    { heading:'Recursion Fundamentals', text:'Every recursive function needs a base case (stop) and a recursive case (progress). Recursion trades call stack memory for code simplicity on nested data.', javaNote:'JS has no tail call optimization in practice, so deep recursion risks stack overflow more easily than Java.', code:C.recurse_1 },
+    { heading:'Tree Traversal', text:'DFS (depth-first) visits deeply before broadly. BFS (breadth-first) uses a queue for level-order. Trees are objects with <code>value</code> and <code>children[]</code>.', code:C.recurse_2 },
+    { heading:'Tree Operations & Deep Clone', text:'Map transforms all values, find searches DFS, depth returns max tree depth. Deep clone recurses into nested objects and arrays.', code:C.recurse_3 },
+  ],
+  exercises:[
+    { id:'ex-rc1', title:'Deep Flatten', desc:'Implement <code>solution(arr)</code> flattening arbitrarily nested arrays. <code>[1,[2,[3,[4]]]]</code> → <code>[1,2,3,4]</code>. Do NOT use <code>Array.flat()</code>.',
+      starter:'function solution(arr) {\n  // Recursively flatten\n}',
+      hint:'For each element: if array, recurse and concat. Otherwise push directly.',
+      tests:[
+        {desc:'one level', fn:s=>JSON.stringify(s([1,[2,3],4]))==='[1,2,3,4]'},
+        {desc:'multiple levels', fn:s=>JSON.stringify(s([1,[2,[3,[4]]]]))==='[1,2,3,4]'},
+        {desc:'mixed types', fn:s=>{const r=s([1,'a',[2,[null]]]);return r.length===4&&r[3]===null;}},
+        {desc:'empty arrays', fn:s=>JSON.stringify(s([1,[],2,[[]]]))==='[1,2]'},
+      ]},
+    { id:'ex-rc2', title:'Tree Map & Depth', desc:'Implement <code>solution</code> with <code>.map(tree, fn)</code> (returns new tree with fn applied to each value) and <code>.depth(tree)</code> (returns max depth). Tree: <code>{value, children:[]}</code>.',
+      starter:'const solution = {\n  map(tree, fn) { },\n  depth(tree) { }\n};',
+      hint:'map: return {value: fn(tree.value), children: tree.children.map(c => this.map(c, fn))}. depth: 1 + max child depth.',
+      tests:[
+        {desc:'map transforms values', fn:s=>{const t={value:1,children:[{value:2,children:[]},{value:3,children:[]}]};const m=s.map(t,x=>x*10);return m.value===10&&m.children[0].value===20;}},
+        {desc:'map preserves structure', fn:s=>{const t={value:1,children:[{value:2,children:[{value:3,children:[]}]}]};const m=s.map(t,x=>x);return m.children[0].children[0].value===3;}},
+        {desc:'depth of leaf', fn:s=>s.depth({value:1,children:[]})===1},
+        {desc:'depth of nested tree', fn:s=>s.depth({value:1,children:[{value:2,children:[{value:3,children:[]}]}]})===3},
+      ]},
+  ]
+},
+{
+  id:'designpatterns', num:'19', title:'Design Patterns in JS', tag:'Architecture',
+  desc:'Classic design patterns adapted for JavaScript: Singleton, Factory, Observer, Strategy, Command, and State Machine — the foundation for React architecture.',
+  sections:[
+    { heading:'Singleton & Module Pattern', text:'IIFE creates closure-based singletons. ES modules are inherently singletons — each import shares the same instance. Use for app-wide state, config, and loggers.', code:C.design_1 },
+    { heading:'Factory & Observer', text:'Factories create objects without <code>new</code>. The Observer pattern (subscribe/notify) is the foundation of React\'s state management — state changes drive UI updates.', code:C.design_2 },
+    { heading:'Strategy & Command', text:'Strategy swaps algorithms at runtime. Command encapsulates actions with <code>execute()</code> and <code>undo()</code> — perfect for undo/redo stacks and task queues.', code:C.design_3 },
+    { heading:'State Machine', text:'Finite state machines enforce valid state transitions. Used in UI flows, form validation, and animation. Define states and events declaratively.', code:C.design_4 },
+  ],
+  exercises:[
+    { id:'ex-dp1', title:'State Machine', desc:'Implement <code>solution(config)</code> with <code>config = {initial, states: {name: {on: {EVENT: nextState}}}}</code>. Return <code>{getState(), send(event), subscribe(fn)}</code>.',
+      starter:'function solution(config) {\n  // Return { getState, send, subscribe }\n}',
+      hint:'Store current state. send() looks up next state in config. subscribe() adds to listener array.',
+      tests:[
+        {desc:'transitions', fn:s=>{const m=s({initial:'off',states:{off:{on:{TOGGLE:'on'}},on:{on:{TOGGLE:'off'}}}});m.send('TOGGLE');return m.getState()==='on';}},
+        {desc:'subscribes to changes', fn:s=>{let n;const m=s({initial:'a',states:{a:{on:{GO:'b'}},b:{on:{}}}});m.subscribe(st=>n=st);m.send('GO');return n==='b';}},
+        {desc:'ignores invalid events', fn:s=>{const m=s({initial:'idle',states:{idle:{on:{START:'run'}},run:{on:{}}}});m.send('INVALID');return m.getState()==='idle';}},
+      ]},
+    { id:'ex-dp2', title:'Middleware Pipeline', desc:'Implement <code>solution()</code> returning <code>{use(fn), execute(ctx)}</code>. Each middleware is <code>(ctx, next) => { ... next(); ... }</code>. Middleware runs in order. Not calling next() stops the chain.',
+      starter:'function solution() {\n  return {\n    use(fn) { },\n    execute(ctx) { }\n  };\n}',
+      hint:'Store middlewares in array. execute() chains them: each calls next() to proceed. Build chain recursively or iteratively.',
+      tests:[
+        {desc:'runs in order', fn:s=>{const p=s();const o=[];p.use((c,n)=>{o.push(1);n();});p.use((c,n)=>{o.push(2);n();});p.execute({});return JSON.stringify(o)==='[1,2]';}},
+        {desc:'modifies context', fn:s=>{const p=s();p.use((c,n)=>{c.val='a';n();});p.use((c,n)=>{c.val+='b';n();});const c={};p.execute(c);return c.val==='ab';}},
+        {desc:'short-circuits without next()', fn:s=>{const p=s();let ran=false;p.use((c,n)=>{});p.use((c,n)=>{ran=true;});p.execute({});return !ran;}},
+      ]},
+  ]
+},
+{
+  id:'interview', num:'20', title:'Interview & React Prep', tag:'Interview Ready',
+  desc:'Classic interview implementations, React-relevant patterns, performance optimization, and JS gotchas — your final preparation before React.',
+  sections:[
+    { heading:'Core Implementations', text:'Implement <code>Promise.all</code>, <code>bind</code>, <code>curry</code>, and <code>LRU Cache</code>. These test deep understanding of JS mechanics.', code:C.interview_1 },
+    { heading:'Reducer Pattern (React Foundation)', text:'The reducer pattern <code>(state, action) => newState</code> is the heart of React\'s useReducer and Redux. Combine with subscribe for reactive state management.', javaNote:'Think of it as a command pattern where the reducer is the interpreter — actions are commands, state is the model.', code:C.interview_2 },
+    { heading:'Curry & LRU Cache', text:'Currying transforms <code>f(a, b, c)</code> into <code>f(a)(b)(c)</code>. LRU Cache uses a Map (insertion-ordered) to evict least-recently-used items.', code:C.interview_3 },
+  ],
+  exercises:[
+    { id:'ex-iv1', title:'Implement Promise.all', desc:'Write <code>solution(promises)</code> that works like <code>Promise.all</code>. Accept an array of Promises and non-Promise values. Resolve to ordered results. Reject on first error.',
+      starter:'function solution(promises) {\n  // Return a Promise\n}',
+      hint:'Return new Promise. Use Promise.resolve() for non-Promises. Track resolved count and order.',
+      tests:[
+        {desc:'resolves all', fn:async s=>JSON.stringify(await s([Promise.resolve(1),Promise.resolve(2)]))==='[1,2]'},
+        {desc:'handles non-promises', fn:async s=>JSON.stringify(await s([1,Promise.resolve(2),3]))==='[1,2,3]'},
+        {desc:'rejects on first error', fn:async s=>{try{await s([Promise.resolve(1),Promise.reject('err')]);return false;}catch(e){return e==='err';}}},
+        {desc:'preserves order', fn:async s=>JSON.stringify(await s([Promise.resolve(3),Promise.resolve(1)]))==='[3,1]'},
+        {desc:'empty array resolves to []', fn:async s=>JSON.stringify(await s([]))==='[]'},
+      ]},
+    { id:'ex-iv2', title:'Implement Curry', desc:'Write <code>solution(fn)</code> returning curried version. Support any arg combination: <code>solution(add)(1)(2)(3)</code> and <code>solution(add)(1,2)(3)</code> both work.',
+      starter:'function solution(fn) {\n  // Return curried version\n}',
+      hint:'Track collected args. If args.length >= fn.length, call fn. Otherwise return function collecting more.',
+      tests:[
+        {desc:'one-at-a-time', fn:s=>{const add=(a,b,c)=>a+b+c;return s(add)(1)(2)(3)===6;}},
+        {desc:'partial application', fn:s=>{const add=(a,b,c)=>a+b+c;return s(add)(1,2)(3)===6;}},
+        {desc:'all at once', fn:s=>{const add=(a,b)=>a+b;return s(add)(3,4)===7;}},
+        {desc:'single arg function', fn:s=>{const double=x=>x*2;return s(double)(5)===10;}},
+      ]},
+    { id:'ex-iv3', title:'LRU Cache', desc:'Implement <code>solution(capacity)</code> returning <code>{get(key), put(key, value)}</code>. get returns -1 if missing. Both get and put mark item as recently used. Evict LRU when full.',
+      starter:'function solution(capacity) {\n  // Return { get, put }\n}',
+      hint:'Use Map (maintains insertion order). On access, delete and re-set to move to end. Evict oldest with cache.keys().next().value.',
+      tests:[
+        {desc:'basic get/put', fn:s=>{const c=s(2);c.put('a',1);return c.get('a')===1;}},
+        {desc:'evicts LRU', fn:s=>{const c=s(2);c.put('a',1);c.put('b',2);c.put('c',3);return c.get('a')===-1&&c.get('c')===3;}},
+        {desc:'get refreshes access', fn:s=>{const c=s(2);c.put('a',1);c.put('b',2);c.get('a');c.put('c',3);return c.get('b')===-1&&c.get('a')===1;}},
+        {desc:'put updates existing', fn:s=>{const c=s(2);c.put('a',1);c.put('a',10);return c.get('a')===10;}},
       ]},
   ]
 },
